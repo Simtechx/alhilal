@@ -1,0 +1,101 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, FileText, Image, MapPin, Megaphone } from "lucide-react";
+import { Headphones, Pause, Play } from "lucide-react";
+import { jumuah, links, nextFriday, notices, recordings } from "@/lib/masjid-data";
+import { useAudio } from "./audio-player";
+import { useEffect, useState } from "react";
+
+export function JumuahCard() {
+  const [date, setDate] = useState<string>("");
+  useEffect(() => setDate(nextFriday().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })), []);
+  const confirmed = jumuah.times.filter((t) => t.time);
+  return (
+    <div className="rounded-[2rem] bg-secondary p-8 md:p-10">
+      <p className="eyebrow">This Friday</p>
+      <h2 className="mt-3 text-6xl md:text-7xl"><span className="accent-italic">Jumuah</span></h2>
+      <p className="mt-2 text-muted-foreground">{date}</p>
+      <div className="mt-8 border-t border-border pt-6">
+        <p className="eyebrow">Speaker</p>
+        <p className="mt-2 font-serif text-2xl">{jumuah.speaker ?? "Speaker to be confirmed."}</p>
+      </div>
+      {confirmed.length > 0 ? (
+        <dl className="mt-6 grid grid-cols-2 gap-4">
+          {confirmed.map((t) => <div key={t.label}><dt className="eyebrow">{t.label}</dt><dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd></div>)}
+        </dl>
+      ) : (
+        <p className="mt-6 text-sm text-muted-foreground">Friday times will be published once confirmed.</p>
+      )}
+    </div>
+  );
+}
+
+export function RecordingList({ limit }: { limit?: number }) {
+  const { current, playing, play } = useAudio();
+  const list = limit ? recordings.slice(0, limit) : recordings;
+  if (list.length === 0) {
+    return (
+      <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border p-8">
+        <Headphones className="text-teal" />
+        <p className="text-muted-foreground">Recordings are hosted on the Al Hilal audio archive.</p>
+        <a href={links.archive} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-accent">Open ihilal.co.za ↗</a>
+      </div>
+    );
+  }
+  return (
+    <ul className="divide-y divide-border">
+      {list.map((r) => {
+        const on = current?.id === r.id && playing;
+        return (
+          <li key={r.id} className="flex items-center gap-4 py-4">
+            <button onClick={() => play(r)} aria-label={on ? "Pause" : "Play"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
+              {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
+            </button>
+            <div className="min-w-0 flex-1"><p className="truncate font-medium">{r.title}</p><p className="text-sm text-muted-foreground">{r.speaker} · {r.date}</p></div>
+            {r.duration && <span className="tnum text-sm text-muted-foreground">{r.duration}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function NoticeList() {
+  const today = new Date().toISOString().slice(0, 10);
+  const current = notices.filter((n) => !n.expires || n.expires >= today);
+  if (current.length === 0) return <p className="rounded-2xl border border-border bg-card px-6 py-5 text-muted-foreground">No current notices or programmes.</p>;
+  return (
+    <div className="grid gap-5 md:grid-cols-3">
+      {current.slice(0, 3).map((n, i) => (
+        <article key={n.id} className={`rounded-3xl p-7 ${i === 0 ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>
+          <p className={`eyebrow ${i === 0 ? "!text-champagne" : ""}`}>{n.type} · {n.published}</p>
+          <h3 className="mt-4 text-2xl">{n.title}</h3>
+          <p className="mt-3 text-sm opacity-80">{n.description}</p>
+        </article>
+      ))}
+    </div>
+  );
+}
+
+export function QuickAccess() {
+  const items = [
+    { label: "Notice Board", icon: Megaphone, to: "/community" as const },
+    { label: "Nikah Application", icon: FileText, to: "/community" as const },
+    { label: "I'tikaaf Application", icon: FileText, to: "/community" as const },
+    { label: "Gallery", icon: Image, to: "/about" as const },
+    { label: "Contact & Directions", icon: MapPin, to: "/contact" as const },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
+      {items.map(({ label, icon: Icon, to }) => (
+        <Link key={label} to={to} className="group flex flex-col justify-between gap-8 bg-card p-6 transition hover:bg-secondary">
+          <Icon size={20} className="text-teal" />
+          <p className="flex items-center justify-between font-medium">{label} <ArrowUpRight size={15} className="opacity-0 transition group-hover:opacity-100" /></p>
+        </Link>
+      ))}
+      <a href={links.archive} target="_blank" rel="noreferrer" className="group flex flex-col justify-between gap-8 bg-card p-6 transition hover:bg-secondary">
+        <Headphones size={20} className="text-teal" />
+        <p className="flex items-center justify-between font-medium">Audio Archive <ArrowUpRight size={15} /></p>
+      </a>
+    </div>
+  );
+}

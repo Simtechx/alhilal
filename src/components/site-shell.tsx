@@ -1,0 +1,112 @@
+import { Link } from "@tanstack/react-router";
+import { Clock, Headphones, Home, Menu, Radio, X } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import logo from "@/assets/logo.jpg.asset.json";
+import { links } from "@/lib/masjid-data";
+
+const nav = [
+  { to: "/", label: "Home" },
+  { to: "/salaah", label: "Salaah Times" },
+  { to: "/audio", label: "Audio Library" },
+  { to: "/live", label: "Live" },
+  { to: "/community", label: "Community" },
+  { to: "/about", label: "About" },
+] as const;
+
+export function Wordmark() {
+  return (
+    <Link to="/" className="flex items-center gap-3">
+      <img src={logo.url} alt="" className="h-8 w-auto rounded-md" />
+      <span className="leading-none">
+        <span className="block font-serif text-xl text-primary">Al Hilal</span>
+        <span className="eyebrow !text-[0.6rem] !tracking-[0.3em]">Masjid · Overport</span>
+      </span>
+    </Link>
+  );
+}
+
+export function SiteShell({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="min-h-screen pb-20 md:pb-0">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 py-4 md:px-8">
+          <Wordmark />
+          <nav className="hidden items-center gap-7 lg:flex">
+            {nav.map((n) => (
+              <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary data-[status=active]:font-semibold">
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link to="/live" className="hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:inline-flex">
+              <Radio size={15} /> Listen Live
+            </Link>
+            <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-full border border-border lg:hidden" aria-label="Menu">
+              {open ? <X size={18} /> : <Menu size={18} />}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <nav className="border-t border-border bg-background px-5 py-4 lg:hidden">
+            {[...nav, { to: "/contact", label: "Contact" } as const].map((n) => (
+              <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-3 font-serif text-2xl text-foreground data-[status=active]:text-primary">{n.label}</Link>
+            ))}
+          </nav>
+        )}
+      </header>
+
+      <main>{children}</main>
+
+      <footer className="mt-24 border-t border-border bg-secondary">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 md:px-8">
+          <div className="md:col-span-2">
+            <Wordmark />
+            <p className="mt-4 max-w-sm text-sm text-muted-foreground">A place of worship and a centre of guidance in Overport, Durban — serving the community since 2004.</p>
+          </div>
+          <div className="space-y-2 text-sm">
+            <p className="eyebrow mb-3">Visit</p>
+            <Link to="/salaah" className="block hover:text-primary">Salaah Times</Link>
+            <Link to="/community" className="block hover:text-primary">Community</Link>
+            <Link to="/contact" className="block hover:text-primary">Contact & Directions</Link>
+          </div>
+          <div className="space-y-2 text-sm">
+            <p className="eyebrow mb-3">Listen</p>
+            <Link to="/live" className="block hover:text-primary">Live Audio</Link>
+            <Link to="/audio" className="block hover:text-primary">Audio Library</Link>
+            <a href={links.archive} target="_blank" rel="noreferrer" className="block hover:text-primary">ihilal.co.za ↗</a>
+          </div>
+        </div>
+        <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Al-Hilal Trust · Masjid Al Hilal</p>
+      </footer>
+
+      <nav className="glass fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-2xl py-2 shadow-lg md:hidden">
+        {[
+          { to: "/", label: "Home", icon: Home },
+          { to: "/salaah", label: "Salaah", icon: Clock },
+          { to: "/audio", label: "Audio", icon: Headphones },
+          { to: "/live", label: "Live", icon: Radio },
+        ].map(({ to, label, icon: Icon }) => (
+          <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
+            className="flex flex-col items-center gap-1 text-[0.68rem] font-medium text-muted-foreground data-[status=active]:text-primary">
+            <Icon size={19} /> {label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+export function PageHeader({ eyebrow, title, accent, children }: { eyebrow: string; title: string; accent?: string; children?: ReactNode }) {
+  return (
+    <section className="mx-auto max-w-7xl px-5 pt-16 pb-10 md:px-8 md:pt-24">
+      <p className="eyebrow fade-up">{eyebrow}</p>
+      <h1 className="fade-up mt-4 max-w-3xl text-5xl leading-[1.05] md:text-7xl">
+        {title} {accent && <span className="accent-italic">{accent}</span>}
+      </h1>
+      {children && <div className="fade-up mt-6 max-w-xl text-lg text-muted-foreground">{children}</div>}
+    </section>
+  );
+}
