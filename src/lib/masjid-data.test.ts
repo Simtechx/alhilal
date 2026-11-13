@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isFriday, nextJamaat, nextFriday, prayersFor } from "./masjid-data";
+import { isFriday, lectureFileUrl, nextJamaat, nextFriday, prayersFor } from "./masjid-data";
 
 const p = [
   { name: "Fajr", jamaat: "04:30" }, { name: "Zuhr", jamaat: "12:45" },
@@ -11,6 +11,15 @@ describe("next jamaat", () => {
     const r = nextJamaat(p, 21 * 60);
     expect(r.prayer.name).toBe("Fajr");
     expect(r.minutesLeft).toBe(180 + 270);
+  });
+});
+describe("lecture download", () => {
+  it("allows a masjid lecture file", () => {
+    expect(lectureFileUrl("https://soundupload.co.za/alhilal/wp-content/uploads/2026/11/talk.mp3")).toBe("https://soundupload.co.za/alhilal/wp-content/uploads/2026/11/talk.mp3");
+  });
+  it("rejects other hosts", () => {
+    expect(lectureFileUrl("https://example.com/alhilal/talk.mp3")).toBeNull();
+    expect(lectureFileUrl("https://soundupload.co.za/other/talk.mp3")).toBeNull();
   });
 });
 describe("next friday", () => {

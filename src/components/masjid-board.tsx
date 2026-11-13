@@ -61,7 +61,7 @@ export function MasjidBoard() {
     <div className="flex min-h-screen flex-col gap-3 bg-background p-3 sm:gap-4 sm:p-4 md:p-6 xl:h-dvh xl:overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <Wordmark />
-        <p className="tnum min-w-[8ch] shrink-0 rounded-full border-[0.35mm] border-champagne bg-[oklch(0.945_0.006_100)] px-5 py-2 text-center font-serif text-3xl leading-none text-primary sm:px-6 sm:text-5xl lg:text-6xl">{clock}</p>
+        <p className="tnum min-w-[8ch] shrink-0 rounded-full border-[0.35mm] border-champagne bg-[oklch(0.945_0.006_100)] px-4 py-2 text-center font-serif text-2xl leading-none text-primary sm:px-6 sm:text-5xl lg:text-6xl">{clock}</p>
       </header>
 
       {notice && (
@@ -79,7 +79,7 @@ export function MasjidBoard() {
           return (
             <section key={prayer.name} className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${active && !jumuahTone ? "bg-primary text-primary-foreground" : jumuahTone ? stoneGreen : grey ? "bg-[oklch(0.945_0.006_100)]" : "bg-surface-2"}`}>
               <div className="flex flex-wrap items-center justify-center gap-1">
-                <p className={`eyebrow lg:text-2xl lg:tracking-[0.14em] ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
+                <p className={`eyebrow text-sm tracking-[0.14em] sm:text-base lg:text-2xl ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
               </div>
               <p className="tnum mt-4 font-serif text-3xl sm:text-5xl lg:text-7xl">{prayer.jamaat}</p>

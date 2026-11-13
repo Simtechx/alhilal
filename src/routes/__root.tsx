@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: "Masjid Al Hilal" },
       { name: "description", content: "Masjid Al Hilal, Overport, Durban" },
             { property: "og:title", content: "Masjid Al Hilal" },
@@ -144,7 +144,12 @@ function RootComponent() {
   }, []);
 
   useEffect(() => {
-    const id = window.requestIdleCallback(() => document.body.classList.add("watermark"), { timeout: 1200 });
+    const show = () => document.body.classList.add("watermark");
+    if (!window.requestIdleCallback) {
+      const id = window.setTimeout(show, 300);
+      return () => window.clearTimeout(id);
+    }
+    const id = window.requestIdleCallback(show, { timeout: 1200 });
     return () => window.cancelIdleCallback(id);
   }, []);
 

@@ -139,7 +139,8 @@ export function LiveMasjidPlayer() {
         key={sources.map((source) => source.src).join("|")}
         ref={audioRef}
         preload="none"
-        className="hidden"
+        playsInline
+        className="pointer-events-none absolute h-px w-px opacity-0"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => {

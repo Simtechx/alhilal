@@ -37,7 +37,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   useEffect(() => { setOpen(false); }, [pathname]);
 
   return (
-    <div className="min-h-screen pb-20 md:pb-0">
+    <div className="min-h-screen pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
@@ -107,7 +107,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Al-Hilal Trust · Masjid Al Hilal</p>
       </footer>
 
-      <nav className="glass fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-2xl py-2 shadow-lg md:hidden">
+      <nav className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 rounded-2xl py-2 shadow-lg md:hidden">
         {barNav.map(({ to, label, short, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
             className="flex flex-col items-center gap-1 text-[0.68rem] font-medium text-muted-foreground data-[status=active]:text-primary">

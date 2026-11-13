@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, FileText, Headphones, Image, MapPin, Megaphone, Pause, Play } from "lucide-react";
-import { jumuah, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
+import { ArrowUpRight, Download, FileText, Headphones, Image, MapPin, Megaphone, Pause, Play } from "lucide-react";
+import { jumuah, lectureFileUrl, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
 import { loadLibrary, loadRecent } from "@/lib/recordings.functions";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
@@ -34,12 +34,19 @@ export function JumuahCard() {
   );
 }
 
+function downloadName(recording: Recording) {
+  const leaf = decodeURIComponent(recording.url.split("/").pop()?.split("?")[0] ?? "");
+  if (leaf.includes(".")) return leaf;
+  const safe = recording.title.replace(/[\\/:*?"<>|]+/g, "").trim() || "recording";
+  return `${safe}.mp3`;
+}
+
 function RecordingCard({ recording }: { recording: Recording }) {
   const { current, playing, play } = useAudio();
   const on = current?.id === recording.id && playing;
   const detail = [recording.category, recording.date, recording.duration].filter(Boolean).join(" · ");
   return (
-    <article className="flex items-center gap-4 rounded-2xl border border-transparent bg-surface px-4 py-3 shadow-soft transition hover:bg-surface-2">
+    <article className="flex min-w-0 items-center gap-4 rounded-2xl border border-transparent bg-surface px-4 py-3 shadow-soft transition hover:bg-surface-2">
       <button onClick={() => play(recording)} aria-label={on ? `Pause ${recording.title}` : `Play ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
         {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
       </button>
@@ -47,6 +54,11 @@ function RecordingCard({ recording }: { recording: Recording }) {
         <p className="truncate font-medium">{recording.title}</p>
         <p className="truncate text-sm text-muted-foreground">{recording.speaker}{detail ? ` · ${detail}` : ""}</p>
       </div>
+      {lectureFileUrl(recording.url) && (
+        <a href={`/download?file=${encodeURIComponent(recording.url)}`} download={downloadName(recording)} aria-label={`Download ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
+          <Download size={16} />
+        </a>
+      )}
     </article>
   );
 }

@@ -43,6 +43,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
       <audio
         ref={ref}
         src={current?.url}
+        playsInline
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onError={() => setError(true)}

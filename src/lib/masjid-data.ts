@@ -55,6 +55,20 @@ export const jumuah = {
   ],
 };
 
+/** Only lecture files hosted for this masjid may be downloaded through the site. */
+export function lectureFileUrl(value: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" || url.hostname !== "soundupload.co.za") return null;
+  if (!url.pathname.startsWith("/alhilal/")) return null;
+  if (!/\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return null;
+  return url.href;
+}
+
 export type Recording = {
   id: string;
   title: string;

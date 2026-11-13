@@ -15,6 +15,7 @@ import { Route as AudioRouteImport } from './routes/audio'
 import { Route as BoardRouteImport } from './routes/board'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as LiveRouteImport } from './routes/live'
 import { Route as SalaahRouteImport } from './routes/salaah'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -49,6 +50,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveRoute = LiveRouteImport.update({
   id: '/live',
   path: '/live',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/live': typeof LiveRoute
   '/salaah': typeof SalaahRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/live': typeof LiveRoute
   '/salaah': typeof SalaahRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
+  '/download': typeof DownloadRoute
   '/live': typeof LiveRoute
   '/salaah': typeof SalaahRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/board'
     | '/community'
     | '/contact'
+    | '/download'
     | '/live'
     | '/salaah'
     | '/sitemap.xml'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/board'
     | '/community'
     | '/contact'
+    | '/download'
     | '/live'
     | '/salaah'
     | '/sitemap.xml'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/board'
     | '/community'
     | '/contact'
+    | '/download'
     | '/live'
     | '/salaah'
     | '/sitemap.xml'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   BoardRoute: typeof BoardRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
+  DownloadRoute: typeof DownloadRoute
   LiveRoute: typeof LiveRoute
   SalaahRoute: typeof SalaahRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live': {
       id: '/live'
       path: '/live'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   BoardRoute: BoardRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
+  DownloadRoute: DownloadRoute,
   LiveRoute: LiveRoute,
   SalaahRoute: SalaahRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
