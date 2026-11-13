@@ -1,19 +1,11 @@
+import { pageSEO } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site-shell";
 import { RecordingList } from "@/components/sections";
 
 export const Route = createFileRoute("/audio")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Audio Library — Masjid Al Hilal" },
-      { name: "description", content: "Bayaans, lectures and recordings from Masjid Al Hilal." },
-      { property: "og:title", content: "Audio Library — Masjid Al Hilal" },
-      { property: "og:description", content: "Bayaans, lectures and recordings from Masjid Al Hilal." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageSEO("/audio", "Bayaans & Islamic Lectures \u2014 Masjid Al Hilal, Durban", "Listen to bayaans, Islamic lectures and programme recordings from Masjid Al Hilal in Overport, Durban."),
   component: () => (
     <>
       <PageHeader eyebrow="Audio Library" title="Lectures &" accent="Bayaans">Play bayaans and programmes here. New recordings show up as they are added to the masjid library.</PageHeader>

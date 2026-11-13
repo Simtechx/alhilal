@@ -1,3 +1,4 @@
+import { pageSEO } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { HeroPhotos } from "@/components/hero-photos";
 import { PageHeader } from "@/components/site-shell";
@@ -5,17 +6,13 @@ import { gallery, heroSlides, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/about")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Our Story — Masjid Al Hilal" },
-      { name: "description", content: "Masjid Al Hilal was completed by the Al-Hilal Trust in 2004, on the former Admiral Hotel site in Overport, Durban." },
-      { property: "og:title", content: "Our Story — Masjid Al Hilal" },
-      { property: "og:description", content: "Masjid Al Hilal was completed by the Al-Hilal Trust in 2004, on the former Admiral Hotel site in Overport, Durban." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "preload", href: heroSlides[0].src, as: "image" }],
-  }),
+  head: () => {
+    const seo = pageSEO("/about", "Our Story & Gallery \u2014 Masjid Al Hilal, Overport", "Discover the history of Masjid Al Hilal and the Al-Hilal Trust in Overport, Durban, serving the community since 2004. View masjid photos.");
+    return {
+      ...seo,
+      links: [...seo.links, { rel: "preload", href: heroSlides[0].src, as: "image" }],
+    };
+  },
   component: AboutPage,
 });
 

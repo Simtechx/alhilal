@@ -1,3 +1,4 @@
+import { pageSEO, masjidSchema } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHeader } from "@/components/site-shell";
@@ -6,14 +7,8 @@ import { contact, links } from "@/lib/masjid-data";
 export const Route = createFileRoute("/contact")({
   staticData: { sitemap: true },
   head: () => ({
-    meta: [
-      { title: "Contact & Directions — Masjid Al Hilal" },
-      { name: "description", content: "139 Crescent Street, Overport, Durban. Phone, WhatsApp and email for Masjid Al Hilal." },
-      { property: "og:title", content: "Contact & Directions — Masjid Al Hilal" },
-      { property: "og:description", content: "139 Crescent Street, Overport, Durban. Phone, WhatsApp and email for Masjid Al Hilal." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageSEO("/contact", "Contact & Directions \u2014 Masjid Al Hilal, Durban", "Visit Masjid Al Hilal at 139 Crescent Street, Overport, Durban. Find directions, phone, WhatsApp and email contact details."),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(masjidSchema) }],
   }),
   component: ContactPage,
 });

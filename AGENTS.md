@@ -32,3 +32,5 @@ use the editor.
 - Masjid content (times, Jumuah, recordings, notices) lives only in src/lib/masjid-data.ts — one source keeps the hero pill and timetable consistent.
 
 - Derive sitemap URLs from the router with required staticData.sitemap decisions on every route; this keeps public page discovery current without a duplicate URL list. Omit lastmod unless an authoritative page-specific content timestamp exists.
+
+- Content routes use src/lib/seo.ts for self-referencing canonical URLs and shared metadata fields; leaf routes keep their unique titles and descriptions, and structured masjid data derives from the existing content source to avoid conflicting facts.

@@ -1,3 +1,4 @@
+import { pageSEO } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
 import { PageHeader } from "@/components/site-shell";
@@ -6,16 +7,7 @@ import { links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/community")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Community — Masjid Al Hilal" },
-      { name: "description", content: "Notices, Nikah and I'tikaaf forms from Masjid Al Hilal." },
-      { property: "og:title", content: "Community — Masjid Al Hilal" },
-      { property: "og:description", content: "Notices, Nikah and I'tikaaf forms from Masjid Al Hilal." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageSEO("/community", "Community Notices & Forms \u2014 Masjid Al Hilal", "Find Masjid Al Hilal community notices, Salaah updates and official Nikah and I'tikaaf application forms in Overport, Durban."),
   component: CommunityPage,
 });
 

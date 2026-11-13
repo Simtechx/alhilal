@@ -1,3 +1,4 @@
+import { pageSEO } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site-shell";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
@@ -6,16 +7,7 @@ import { links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/live")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Live Audio — Masjid Al Hilal" },
-      { name: "description", content: "Listen live to Salaah, Bayaans and programmes from Masjid Al Hilal." },
-      { property: "og:title", content: "Live Audio — Masjid Al Hilal" },
-      { property: "og:description", content: "Listen live to Salaah, Bayaans and programmes from Masjid Al Hilal." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => pageSEO("/live", "Listen Live \u2014 Masjid Al Hilal, Overport, Durban", "Listen to live Salaah, bayaans and programmes from Masjid Al Hilal in Overport, Durban, on Mixlr and LiveMasjid."),
   component: LivePage,
 });
 

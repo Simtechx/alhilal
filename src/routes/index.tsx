@@ -1,3 +1,4 @@
+import { pageSEO, masjidSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -11,17 +12,14 @@ import { heroSlides, links, story } from "@/lib/masjid-data";
 /* 1. Route */
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  head: () => ({
-    meta: [
-      { title: "Masjid Al Hilal — Overport, Durban" },
-      { name: "description", content: "Salaah times, Jumuah, live audio and community services from Masjid Al Hilal in Overport, Durban." },
-      { property: "og:title", content: "Masjid Al Hilal — Overport, Durban" },
-      { property: "og:description", content: "A place of worship. A centre of guidance. Serving the community since 2004." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "preload", href: heroSlides[0].src, as: "image" }],
-  }),
+  head: () => {
+    const seo = pageSEO("/", "Masjid Al Hilal \u2014 Overport, Durban", "Salaah and Jamaat times, Jumuah, live audio, bayaans and community notices for Masjid Al Hilal in Overport, Durban.");
+    return {
+      ...seo,
+      links: [...seo.links, { rel: "preload", href: heroSlides[0].src, as: "image" }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(masjidSchema) }],
+    };
+  },
   component: Index,
 });
 

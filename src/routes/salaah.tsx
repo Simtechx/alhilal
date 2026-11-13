@@ -1,10 +1,11 @@
+import { pageSEO } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/site-shell";
 import { SalaahGrid } from "@/components/salaah";
 import { JumuahCard } from "@/components/sections";
 export const Route = createFileRoute("/salaah")({
   staticData: { sitemap: true },
-  head: () => ({ meta: [ { title: "Salaah Times — Masjid Al Hilal" }, { name: "description", content: "Daily Jamaat times, Azaan and Jumuah arrangements at Masjid Al Hilal, Durban." }, { property: "og:title", content: "Salaah Times — Masjid Al Hilal" }, { property: "og:description", content: "Daily Jamaat times, Azaan and Jumuah arrangements at Masjid Al Hilal, Durban." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" } ] }),
+  head: () => pageSEO("/salaah", "Salaah & Jamaat Times in Overport \u2014 Masjid Al Hilal", "View daily Salaah, Azaan and Jamaat times, plus Friday Jumuah arrangements at Masjid Al Hilal in Overport, Durban."),
   component: () => (
     <>
       <PageHeader eyebrow="Durban local time" title="Salaah" accent="Times">Jamaat times for Masjid Al Hilal. The next Jamaat is highlighted in emerald.</PageHeader>
