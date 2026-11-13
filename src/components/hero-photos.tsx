@@ -3,6 +3,7 @@ import { heroSlides } from "@/lib/masjid-data";
 
 export function HeroPhotos() {
   const [index, setIndex] = useState(0);
+  const upcoming = (index + 1) % heroSlides.length;
 
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -11,17 +12,26 @@ export function HeroPhotos() {
     return () => clearInterval(id);
   }, []);
 
+  const shown = index === upcoming ? [index] : [index, upcoming];
+
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-[1mm] border-champagne lg:aspect-[5/4]">
-      {heroSlides.map((slide, i) => (
-        <img
-          key={slide.src}
-          src={slide.src}
-          alt={i === index ? slide.alt : ""}
-          aria-hidden={i === index ? undefined : true}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${slide.position} ${i === index ? "opacity-100" : "opacity-0"}`}
-        />
-      ))}
+      {shown.map((slideIndex) => {
+        const slide = heroSlides[slideIndex];
+        if (!slide) return null;
+        const current = slideIndex === index;
+        return (
+          <img
+            key={slide.src}
+            src={slide.src}
+            alt={current ? slide.alt : ""}
+            aria-hidden={current ? undefined : true}
+            fetchPriority={current ? "high" : "low"}
+            decoding="async"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out ${slide.position} ${current ? "opacity-100" : "opacity-0"}`}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FileText } from "lucide-react";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
 import { NoticeList, QuickAccess } from "@/components/sections";
 import { links } from "@/lib/masjid-data";
 
@@ -26,7 +26,7 @@ const forms = [
 
 function CommunityPage() {
   return (
-    <SiteShell>
+    <>
       <PageHeader eyebrow="Community" title="Notices &" accent="Services">Current notices from the masjid board, and the official application forms.</PageHeader>
       <div className="mx-auto max-w-7xl space-y-12 px-5 md:px-8">
         <NoticeList />
@@ -47,6 +47,6 @@ function CommunityPage() {
         </div>
         <QuickAccess />
       </div>
-    </SiteShell>
+    </>
   );
 }

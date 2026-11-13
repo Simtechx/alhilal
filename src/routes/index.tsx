@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
 import { HeroPhotos } from "@/components/hero-photos";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
-import { SiteShell } from "@/components/site-shell";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
 import { links, story } from "@/lib/masjid-data";
@@ -39,10 +38,10 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
 
 function Index() {
   return (
-    <SiteShell>
+    <>
       {/* Hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-16">
-        <div className="fade-up">
+        <div>
           <p className="eyebrow">Overport · Durban</p>
           <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl">
             A Place of Inspiration.<br /><span className="accent-italic">A Centre of Guidance.</span>
@@ -53,7 +52,7 @@ function Index() {
             <Link to="/audio" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/25 px-6 py-3.5 font-semibold text-primary transition hover:bg-secondary sm:px-7">Explore Recordings <ArrowRight size={16} /></Link>
           </div>
         </div>
-        <div className="fade-up relative">
+        <div className="relative">
           <HeroPhotos />
           <div className="relative z-10 mt-4 sm:absolute sm:bottom-6 sm:left-6 sm:mt-0"><NextJamaatPill /></div>
         </div>
@@ -89,7 +88,7 @@ function Index() {
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
-              <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
+              <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" loading="lazy" allow="autoplay" />
               <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
             </div>
             <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
@@ -120,7 +119,7 @@ function Index() {
       <Section eyebrow="Quick Access" title="How can we" accent="help?">
         <QuickAccess />
       </Section>
-    </SiteShell>
+    </>
   );
 }
 

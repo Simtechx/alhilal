@@ -10,14 +10,13 @@ export function useNow() {
 
 export function NextJamaatPill() {
   const now = useNow();
-  if (now === null) return null;
-  const n = nextJamaat(prayersFor(), now);
+  const n = now === null ? null : nextJamaat(prayersFor(), now);
   return (
     <div className="glass rounded-2xl px-5 py-4 shadow-xl" style={{ border: "0.5mm solid var(--champagne)" }}>
       <p className="eyebrow !text-[0.62rem]">Next Jamaat</p>
-      <p className="mt-1 font-serif text-2xl text-primary">{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></p>
+      <p className="mt-1 font-serif text-2xl text-primary">{n ? <>{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></> : "\u00a0"}</p>
       {timetable.verified ? (
-        <p className="tnum mt-1 text-sm text-muted-foreground">in {formatCountdown(n.minutesLeft)}</p>
+        <p className="tnum mt-1 text-sm text-muted-foreground">{n ? `in ${formatCountdown(n.minutesLeft)}` : "\u00a0"}</p>
       ) : (
         <Link to="/salaah" className="mt-1 block text-xs text-muted-foreground underline-offset-4 hover:underline">View timetable →</Link>
       )}

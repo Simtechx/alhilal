@@ -1,17 +1,22 @@
-import { Link } from "@tanstack/react-router";
-import { Clock, Headphones, Home, Menu, Radio, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { Clock, Headphones, Home, Menu, Radio, X, type LucideIcon } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import logo from "@/assets/logo.jpg.asset.json";
 import { contact, links } from "@/lib/masjid-data";
 
-const nav = [
-  { to: "/", label: "Home" },
-  { to: "/salaah", label: "Salaah Times" },
-  { to: "/audio", label: "Audio Library" },
-  { to: "/live", label: "Live" },
+const pages: { to: "/" | "/salaah" | "/audio" | "/live" | "/community" | "/about" | "/board" | "/contact"; label: string; short?: string; icon?: LucideIcon }[] = [
+  { to: "/", label: "Home", icon: Home },
+  { to: "/salaah", label: "Salaah Times", short: "Salaah", icon: Clock },
+  { to: "/audio", label: "Audio Library", short: "Audio", icon: Headphones },
+  { to: "/live", label: "Live", icon: Radio },
   { to: "/community", label: "Community" },
   { to: "/about", label: "About" },
-] as const;
+  { to: "/board", label: "Notice Board" },
+  { to: "/contact", label: "Contact" },
+];
+
+const headerNav = pages.filter((page) => page.to !== "/board" && page.to !== "/contact");
+const barNav = pages.filter((page) => page.icon);
 
 export function Wordmark() {
   return (
@@ -26,7 +31,11 @@ export function Wordmark() {
 }
 
 export function SiteShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
+
+  useEffect(() => { setOpen(false); }, [pathname]);
+
   return (
     <div className="min-h-screen pb-20 md:pb-0">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -34,10 +43,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
             <Wordmark />
             <nav className="hidden items-center gap-5 xl:gap-7 lg:flex">
-              {nav.map((n) => (
-                <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
+              {headerNav.map((page) => (
+                <Link key={page.to} to={page.to} activeOptions={{ exact: page.to === "/" }}
                   className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary data-[status=active]:font-semibold">
-                  {n.label}
+                  {page.label}
                 </Link>
               ))}
             </nav>
@@ -51,24 +60,24 @@ export function SiteShell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <nav className="hidden flex-wrap gap-x-5 gap-y-2 pb-4 md:flex lg:hidden">
-            {[...nav, { to: "/board", label: "Notice Board" } as const, { to: "/contact", label: "Contact" } as const].map((n) => (
-              <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
+            {pages.map((page) => (
+              <Link key={page.to} to={page.to} activeOptions={{ exact: page.to === "/" }}
                 className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-primary">
-                {n.label}
+                {page.label}
               </Link>
             ))}
           </nav>
         </div>
         {open && (
           <nav className="border-t border-border bg-background px-5 py-4 md:hidden">
-            {[...nav, { to: "/board", label: "Notice Board" } as const, { to: "/contact", label: "Contact" } as const].map((n) => (
-              <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-3 font-serif text-2xl text-foreground data-[status=active]:text-primary">{n.label}</Link>
+            {pages.map((page) => (
+              <Link key={page.to} to={page.to} onClick={() => setOpen(false)} className="block py-3 font-serif text-2xl text-foreground data-[status=active]:text-primary">{page.label}</Link>
             ))}
           </nav>
         )}
       </header>
 
-      <main>{children}</main>
+      <main key={pathname} className="page-in">{children}</main>
 
       <footer className="mt-24 border-t border-border bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
@@ -99,15 +108,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </footer>
 
       <nav className="glass fixed inset-x-3 bottom-3 z-30 grid grid-cols-4 rounded-2xl py-2 shadow-lg md:hidden">
-        {[
-          { to: "/", label: "Home", icon: Home },
-          { to: "/salaah", label: "Salaah", icon: Clock },
-          { to: "/audio", label: "Audio", icon: Headphones },
-          { to: "/live", label: "Live", icon: Radio },
-        ].map(({ to, label, icon: Icon }) => (
+        {barNav.map(({ to, label, short, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
             className="flex flex-col items-center gap-1 text-[0.68rem] font-medium text-muted-foreground data-[status=active]:text-primary">
-            <Icon size={19} /> {label}
+            {Icon && <Icon size={19} />} {short ?? label}
           </Link>
         ))}
       </nav>
@@ -118,11 +122,11 @@ export function SiteShell({ children }: { children: ReactNode }) {
 export function PageHeader({ eyebrow, title, accent, children }: { eyebrow: string; title: string; accent?: string; children?: ReactNode }) {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16 pb-10 md:px-8 md:pt-24">
-      <p className="eyebrow fade-up">{eyebrow}</p>
-      <h1 className="fade-up mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-5xl lg:text-7xl">
+      <p className="eyebrow">{eyebrow}</p>
+      <h1 className="mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-5xl lg:text-7xl">
         {title} {accent && <span className="accent-italic">{accent}</span>}
       </h1>
-      {children && <div className="fade-up mt-6 max-w-xl text-lg text-muted-foreground">{children}</div>}
+      {children && <div className="mt-6 max-w-xl text-lg text-muted-foreground">{children}</div>}
     </section>
   );
 }

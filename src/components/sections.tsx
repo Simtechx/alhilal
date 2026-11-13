@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, FileText, Image, MapPin, Megaphone } from "lucide-react";
-import { Headphones, Pause, Play } from "lucide-react";
+import { ArrowUpRight, FileText, Headphones, Image, MapPin, Megaphone, Pause, Play } from "lucide-react";
 import { jumuah, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
 import { loadLibrary } from "@/lib/recordings.functions";
 import { useAudio } from "./audio-player";
@@ -17,7 +16,7 @@ export function JumuahCard() {
       <div className="relative">
         <p className="eyebrow !text-champagne">This Friday</p>
         <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="italic text-champagne">Jumuah</span></h2>
-        <p className="mt-2 text-ink-foreground/70">{date}</p>
+        <p className="mt-2 min-h-6 text-ink-foreground/70">{date || "\u00a0"}</p>
         <div className="mt-8 border-t border-ink-foreground/15 pt-6">
           <p className="eyebrow !text-champagne">Speaker</p>
           <p className="mt-2 font-serif text-2xl">{jumuah.speaker ?? "Speaker to be confirmed."}</p>
@@ -52,6 +51,8 @@ function RecordingCard({ recording }: { recording: Recording }) {
   );
 }
 
+let libraryCache: Recording[] | null = null;
+
 const CATEGORY_ORDER = ["Fajr", "Zuhr", "Asr", "Maghrib", "Esha", "Jumuah", "Ramadaan", "Special", "Nikah", "Nikahs"];
 const MONTH_ORDER = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -66,7 +67,7 @@ function categoryRank(name: string) {
 }
 
 export function RecordingList({ limit }: { limit?: number }) {
-  const [records, setRecords] = useState<Recording[] | null>(null);
+  const [records, setRecords] = useState<Recording[] | null>(libraryCache);
   const [failed, setFailed] = useState(false);
   const [year, setYear] = useState<string | null>(null);
   const [category, setCategory] = useState("all");
@@ -74,14 +75,15 @@ export function RecordingList({ limit }: { limit?: number }) {
 
   useEffect(() => {
     let cancelled = false;
+    if (libraryCache) return;
     loadLibrary()
-      .then((next) => { if (!cancelled) setRecords(next); })
+      .then((next) => { libraryCache = next; if (!cancelled) setRecords(next); })
       .catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; };
   }, []);
 
   if (failed) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">The recording library could not be loaded. Try again in a moment.</p>;
-  if (!records) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">Loading recordings…</p>;
+  if (!records) return <p className={`rounded-2xl border border-dashed border-border p-8 text-muted-foreground ${limit ? "min-h-64" : "min-h-[40vh]"}`}>Loading recordings…</p>;
   if (records.length === 0) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">No recordings are published in the library right now.</p>;
 
   if (limit) {

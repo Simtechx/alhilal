@@ -10,8 +10,9 @@ export const getRouter = () => {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    // Lets Query own freshness; set caching defaults on the QueryClient, not the router.
-    defaultPreloadStaleTime: 0,
+    defaultPreload: "intent",
+    // Hovering a link can reuse the page it just loaded instead of fetching it again.
+    defaultPreloadStaleTime: 30_000,
   });
 
   return router;

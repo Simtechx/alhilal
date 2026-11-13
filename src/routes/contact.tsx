@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
 import { contact, links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/contact")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   return (
-    <SiteShell>
+    <>
       <PageHeader eyebrow="Visit" title="Contact &" accent="Directions">{contact.address}, South Africa.</PageHeader>
       <div className="mx-auto max-w-7xl space-y-10 px-5 md:px-8">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -48,6 +48,6 @@ function ContactPage() {
           <iframe src={links.map} title="Map of Masjid Al Hilal, 139 Crescent Street, Overport" className="h-[420px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
       </div>
-    </SiteShell>
+    </>
   );
 }

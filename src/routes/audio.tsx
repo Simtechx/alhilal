@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
 import { RecordingList } from "@/components/sections";
 
 export const Route = createFileRoute("/audio")({
@@ -15,9 +15,9 @@ export const Route = createFileRoute("/audio")({
     ],
   }),
   component: () => (
-    <SiteShell>
+    <>
       <PageHeader eyebrow="Audio Library" title="Lectures &" accent="Bayaans">Play bayaans and programmes here. New recordings show up as they are added to the masjid library.</PageHeader>
       <div className="mx-auto max-w-3xl px-5 md:px-8"><RecordingList /></div>
-    </SiteShell>
+    </>
   ),
 });

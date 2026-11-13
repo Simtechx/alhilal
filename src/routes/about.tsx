@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import masjid from "@/assets/masjid.webp.asset.json";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
 import { gallery, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/about")({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/about")({
 
 function AboutPage() {
   return (
-    <SiteShell>
+    <>
       <PageHeader eyebrow="Our Story" title="Two decades of service to" accent="Overport.">{story.lead}</PageHeader>
       <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-2">
         <img src={masjid.url} alt="Masjid Al Hilal" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
@@ -38,6 +38,6 @@ function AboutPage() {
           ))}
         </div>
       </section>
-    </SiteShell>
+    </>
   );
 }

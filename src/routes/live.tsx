@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { links } from "@/lib/masjid-data";
 
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/live")({
 
 function LivePage() {
   return (
-    <SiteShell>
+    <>
       <PageHeader eyebrow="Live Audio" title="Listen from" accent="wherever you are.">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</PageHeader>
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="grid gap-6 lg:grid-cols-2">
@@ -40,6 +40,6 @@ function LivePage() {
           </div>
         </div>
       </div>
-    </SiteShell>
+    </>
   );
 }
