@@ -80,12 +80,27 @@
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; background-color: var(--color-background); }
   body {
-    background-color: var(--color-background);
+    position: relative;
+    z-index: 0;
+    background-color: transparent;
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+  /* Site watermark. Delete this rule to remove the photo. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: url("/nu/06_nuHilal.webp") 68% 30% / cover no-repeat;
+    filter: grayscale(1);
+    opacity: 0.12;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
   }
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
 }
@@ -117,6 +132,10 @@
   animation: fadeUp 0.8s cubic-bezier(.2,.7,.2,1) both;
 }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes equalize {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
 @keyframes board-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @utility board-ticker {
   animation: board-ticker 48s linear infinite;

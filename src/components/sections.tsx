@@ -53,6 +53,12 @@ function RecordingCard({ recording }: { recording: Recording }) {
 }
 
 const CATEGORY_ORDER = ["Fajr", "Zuhr", "Asr", "Maghrib", "Esha", "Jumuah", "Ramadaan", "Special", "Nikah", "Nikahs"];
+const MONTH_ORDER = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function recordingMonth(date: string) {
+  const name = date.match(/\d{1,2}\s+([A-Za-z]+)\s+\d{4}/)?.[1]?.toLowerCase();
+  return MONTH_ORDER.find((month) => month.toLowerCase() === name) ?? null;
+}
 
 function categoryRank(name: string) {
   const index = CATEGORY_ORDER.findIndex((item) => item.toLowerCase() === name.toLowerCase());
@@ -64,6 +70,7 @@ export function RecordingList({ limit }: { limit?: number }) {
   const [failed, setFailed] = useState(false);
   const [year, setYear] = useState<string | null>(null);
   const [category, setCategory] = useState("all");
+  const [month, setMonth] = useState("latest");
 
   useEffect(() => {
     let cancelled = false;
@@ -90,9 +97,14 @@ export function RecordingList({ limit }: { limit?: number }) {
   const shown = selected === "all" ? records : records.filter((recording) => recording.year === selected);
   const categories = [...new Set(shown.map((recording) => recording.category ?? "Recordings"))].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b));
   const selectedCategory = category !== "all" && categories.includes(category) ? category : "all";
+  const inCategory = selectedCategory === "all" ? shown : shown.filter((recording) => (recording.category ?? "Recordings") === selectedCategory);
+  const months = [...new Set(inCategory.map((recording) => recordingMonth(recording.date)).filter((value): value is string => Boolean(value)))].sort((a, b) => MONTH_ORDER.indexOf(b) - MONTH_ORDER.indexOf(a));
+  const selectedMonth = selectedCategory === "all" ? "all" : month === "all" || months.includes(month) ? month : months[0] ?? "all";
+  const listed = selectedMonth === "all" ? inCategory : inCategory.filter((recording) => recordingMonth(recording.date) === selectedMonth);
   const visible = selectedCategory === "all" ? categories : [selectedCategory];
   const chip = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`;
-  const chooseYear = (next: string) => { setYear(next); setCategory("all"); };
+  const chooseYear = (next: string) => { setYear(next); setCategory("all"); setMonth("latest"); };
+  const chooseCategory = (next: string) => { setCategory(next); setMonth("latest"); };
 
   return (
     <div>
@@ -102,18 +114,26 @@ export function RecordingList({ limit }: { limit?: number }) {
         ))}
         <button type="button" onClick={() => chooseYear("all")} className={chip(selected === "all")}>All</button>
       </div>
-      <div className="mb-8 mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => setCategory("all")} className={chip(selectedCategory === "all")}>All categories</button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => chooseCategory("all")} className={chip(selectedCategory === "all")}>All categories</button>
         {categories.map((item) => (
-          <button key={item} type="button" onClick={() => setCategory(item)} className={chip(selectedCategory === item)}>{item}</button>
+          <button key={item} type="button" onClick={() => chooseCategory(item)} className={chip(selectedCategory === item)}>{item}</button>
         ))}
       </div>
-      <div className="space-y-8">
+      {selectedCategory !== "all" && months.length > 1 && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => setMonth("all")} className={chip(selectedMonth === "all")}>All months</button>
+          {months.map((item) => (
+            <button key={item} type="button" onClick={() => setMonth(item)} className={chip(selectedMonth === item)}>{item}</button>
+          ))}
+        </div>
+      )}
+      <div className="mt-8 space-y-8">
         {visible.map((name) => (
           <section key={name}>
             <h2 className="font-serif text-2xl">{name}</h2>
             <div className="mt-3 grid gap-3">
-              {shown.filter((recording) => (recording.category ?? "Recordings") === name).map((recording) => (
+              {(selectedCategory === "all" ? shown : listed).filter((recording) => (recording.category ?? "Recordings") === name).map((recording) => (
                 <RecordingCard key={recording.id} recording={recording} />
               ))}
             </div>

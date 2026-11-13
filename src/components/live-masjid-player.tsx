@@ -98,7 +98,8 @@ export function LiveMasjidPlayer() {
     }
   }
 
-  const status = failed ? "Unavailable" : onAir || playing ? "On air" : "Off-air";
+  const live = !failed && (onAir || playing);
+  const status = failed ? "Unavailable" : "Off-air";
 
   return (
     <div className="flex h-44 flex-col overflow-hidden rounded-2xl bg-white text-neutral-900">
@@ -109,7 +110,19 @@ export function LiveMasjidPlayer() {
         <div className="min-w-0 flex-1 text-center">
           <p className="text-lg font-semibold tracking-wide">IHILAL</p>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-neutral-500">LiveMasjid</p>
-          <p className="mt-1 text-xs text-neutral-500">{status}</p>
+          {live ? (
+            <p className="mt-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.45_0.11_160)] px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
+                  <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
+                </span>
+                On air
+              </span>
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-neutral-500">{status}</p>
+          )}
         </div>
         <div className="hidden w-16 shrink-0 sm:block" aria-hidden />
       </div>
@@ -119,7 +132,7 @@ export function LiveMasjidPlayer() {
         </button>
         <div className="flex h-7 flex-1 items-end gap-0.5" aria-hidden>
           {bars.map((height, index) => (
-            <span key={index} className={`w-1 rounded-sm ${playing ? "bg-neutral-700" : "bg-neutral-400"}`} style={{ height }} />
+            <span key={index} className={`w-1 origin-bottom rounded-sm ${playing ? "bg-[oklch(0.45_0.11_160)] motion-safe:animate-[equalize_1s_ease-in-out_infinite]" : "bg-neutral-400"}`} style={{ height, animationDelay: playing ? `${(index % 7) * 90}ms` : undefined }} />
           ))}
         </div>
         <a href={links.liveMasjid} target="_blank" rel="noreferrer" aria-label="Open LiveMasjid" className="grid h-8 w-8 shrink-0 place-items-center text-neutral-700">
