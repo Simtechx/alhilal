@@ -102,40 +102,78 @@ async function readPage(url: string): Promise<string | null> {
   }
 }
 
-let cache: { at: number; recordings: Recording[] } | null = null;
+type LibraryCache = { at: number; recordings: Recording[]; complete: boolean };
+
+let cache: LibraryCache | null = null;
+let libraryTask: Promise<Recording[]> | null = null;
+let recentTask: Promise<Recording[]> | null = null;
 const FRESH_FOR = 10 * 60 * 1000;
 
-/** Read the masjid year pages and the playlists they embed. Cached briefly so a new upload shows up on the next refresh. */
-export async function fetchLibrary(): Promise<Recording[]> {
-  if (cache && Date.now() - cache.at < FRESH_FOR) return cache.recordings;
+function fresh(entry: LibraryCache | null): entry is LibraryCache {
+  return entry !== null && Date.now() - entry.at < FRESH_FOR && entry.recordings.length > 0;
+}
 
-  const index = await readPage(recordingCatalogue);
-  if (!index) return cache?.recordings ?? [];
-
+function remember(recordings: Recording[], complete: boolean): Recording[] {
   const seen = new Set<string>();
-  const recordings: Recording[] = [];
-  const years = await Promise.all(yearPages(index).map(async (file) => {
-    const year = file.slice(0, 4);
-    const page = await readPage(new URL(file, recordingCatalogue).href);
-    if (!page) return [] as Recording[];
-    const groups = await Promise.all(categoryPages(page, year).map(async (category) => {
-      const categoryPage = await readPage(new URL(category.href, recordingCatalogue).href);
-      if (!categoryPage) return [] as Recording[];
-      const playlists = await Promise.all(playlistUrls(categoryPage).map((url) => readPage(url)));
-      return playlists.flatMap((body) => (body ? tracksFromPlaylist(body) : []))
-        .map((track) => recordingFromTrack(track, year, category.title))
-        .filter((item): item is Recording => item !== null);
-    }));
-    return groups.flat();
-  }));
-
-  for (const recording of years.flat()) {
+  const unique: Recording[] = [];
+  for (const recording of recordings) {
     if (seen.has(recording.url)) continue;
     seen.add(recording.url);
-    recordings.push(recording);
+    unique.push(recording);
   }
+  const sorted = sortRecordings(unique);
+  if (sorted.length === 0) return cache?.recordings ?? [];
+  if (cache?.complete && fresh(cache)) return cache.recordings;
+  cache = { at: Date.now(), recordings: sorted, complete };
+  return sorted;
+}
 
-  const sorted = sortRecordings(recordings);
-  if (sorted.length > 0) cache = { at: Date.now(), recordings: sorted };
-  return sorted.length > 0 ? sorted : cache?.recordings ?? [];
+async function loadYear(file: string): Promise<Recording[]> {
+  const year = file.slice(0, 4);
+  const page = await readPage(new URL(file, recordingCatalogue).href);
+  if (!page) return [];
+  const groups = await Promise.all(categoryPages(page, year).map(async (category) => {
+    const categoryPage = await readPage(new URL(category.href, recordingCatalogue).href);
+    if (!categoryPage) return [] as Recording[];
+    const playlists = await Promise.all(playlistUrls(categoryPage).map((url) => readPage(url)));
+    return playlists.flatMap((body) => (body ? tracksFromPlaylist(body) : []))
+      .map((track) => recordingFromTrack(track, year, category.title))
+      .filter((item): item is Recording => item !== null);
+  }));
+  return groups.flat();
+}
+
+/** Newest year only, so the home list can paint before the older years finish. */
+export function fetchRecent(): Promise<Recording[]> {
+  if (fresh(cache)) {
+    if (!cache.complete) void fetchLibrary();
+    return Promise.resolve(cache.recordings);
+  }
+  recentTask ??= loadRecentYear().finally(() => { recentTask = null; });
+  return recentTask;
+}
+
+async function loadRecentYear(): Promise<Recording[]> {
+  const index = await readPage(recordingCatalogue);
+  if (!index) return cache?.recordings ?? [];
+  const files = yearPages(index);
+  const newest = files[0];
+  if (!newest) return [];
+  const sorted = remember(await loadYear(newest), files.length <= 1);
+  if (!cache?.complete) void fetchLibrary();
+  return sorted;
+}
+
+/** Read the masjid year pages and the playlists they embed. Cached briefly so a new upload shows up on the next refresh. */
+export function fetchLibrary(): Promise<Recording[]> {
+  if (fresh(cache) && cache.complete) return Promise.resolve(cache.recordings);
+  libraryTask ??= loadAllYears().finally(() => { libraryTask = null; });
+  return libraryTask;
+}
+
+async function loadAllYears(): Promise<Recording[]> {
+  const index = await readPage(recordingCatalogue);
+  if (!index) return cache?.recordings ?? [];
+  const years = await Promise.all(yearPages(index).map((file) => loadYear(file)));
+  return remember(years.flat(), true);
 }

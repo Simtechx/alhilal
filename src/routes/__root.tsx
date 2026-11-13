@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { AudioProvider } from "../components/audio-player";
 import { SiteShell } from "../components/site-shell";
+import { prefetchRecordings } from "../components/sections";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -100,7 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=Manrope:wght@400;500;600;700&display=swap" },
+      { rel: "preload", as: "style", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -123,10 +124,29 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+const fontStylesheet = "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap";
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = pathname === "/board" ? <Outlet /> : <SiteShell><Outlet /></SiteShell>;
+  if (pathname !== "/board") prefetchRecordings();
+
+  useEffect(() => {
+    if (document.getElementById("site-fonts")) return;
+    const link = document.createElement("link");
+    link.id = "site-fonts";
+    link.rel = "stylesheet";
+    link.href = fontStylesheet;
+    link.media = "print";
+    link.onload = () => { link.media = "all"; };
+    document.head.appendChild(link);
+  }, []);
+
+  useEffect(() => {
+    const id = window.requestIdleCallback(() => document.body.classList.add("watermark"), { timeout: 1200 });
+    return () => window.cancelIdleCallback(id);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

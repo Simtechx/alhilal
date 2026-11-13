@@ -11,6 +11,7 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: "intent",
+    defaultPreloadDelay: 0,
     // Hovering a link can reuse the page it just loaded instead of fetching it again.
     defaultPreloadStaleTime: 30_000,
   });

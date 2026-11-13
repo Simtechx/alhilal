@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
-import { links, story } from "@/lib/masjid-data";
+import { heroSlides, links, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    links: [{ rel: "preload", href: heroSlides[0].src, as: "image" }],
   }),
   component: Index,
 });
@@ -34,6 +36,27 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
       {children}
     </section>
   );
+}
+
+function WhenNear({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    if (!("IntersectionObserver" in window)) {
+      setShow(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      setShow(true);
+      observer.disconnect();
+    }, { rootMargin: "240px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  return <div ref={ref} className="min-h-44">{show ? children : null}</div>;
 }
 
 function Index() {
@@ -88,12 +111,14 @@ function Index() {
           <div className="mt-10 grid gap-6 lg:grid-cols-2">
             <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
-              <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" loading="lazy" allow="autoplay" />
+              <WhenNear>
+                <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" loading="lazy" allow="autoplay" />
+              </WhenNear>
               <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
             </div>
             <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
-              <LiveMasjidPlayer />
+              <WhenNear><LiveMasjidPlayer /></WhenNear>
               <p className="mt-4 text-sm opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>
             </div>
           </div>

@@ -89,18 +89,20 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  /* Site watermark. Delete this rule to remove the photo. */
+  /* Site watermark. Delete this rule to remove the photo. The image waits until after first paint. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: url("/nu/06_nuHilal.webp") 68% 30% / cover no-repeat;
     filter: grayscale(1);
     opacity: 0.12;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
     mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
+  }
+  body.watermark::before {
+    background: url("/nu/06_nuHilal.webp") 68% 30% / cover no-repeat;
   }
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
 }
@@ -128,10 +130,14 @@
   backdrop-filter: blur(18px);
   border: 1px solid color-mix(in oklab, var(--primary-foreground) 14%, transparent);
 }
-@utility page-in {
-  animation: page-in 220ms ease-out;
+@utility later {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
 }
-@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+@utility page-in {
+  animation: page-in 140ms ease-out;
+}
+@keyframes page-in { from { opacity: 0.82; } to { opacity: 1; } }
 @keyframes equalize {
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }

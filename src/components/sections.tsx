@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, Headphones, Image, MapPin, Megaphone, Pause, Play } from "lucide-react";
 import { jumuah, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
-import { loadLibrary } from "@/lib/recordings.functions";
+import { loadLibrary, loadRecent } from "@/lib/recordings.functions";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
 
@@ -11,7 +11,7 @@ export function JumuahCard() {
   const confirmed = jumuah.times.filter((t) => t.time);
   return (
     <div className="relative overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-ink p-8 text-ink-foreground md:p-10">
-      <img src="/nu/06_nuHilal.webp" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-30" />
+      <img src="/nu/06_nuHilal.webp" alt="" aria-hidden loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-30" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/82 to-ink/55" aria-hidden />
       <div className="relative">
         <p className="eyebrow !text-champagne">This Friday</p>
@@ -52,6 +52,29 @@ function RecordingCard({ recording }: { recording: Recording }) {
 }
 
 let libraryCache: Recording[] | null = null;
+let fullCache = false;
+let recentPromise: Promise<Recording[]> | null = null;
+let fullPromise: Promise<Recording[]> | null = null;
+
+function requestLibrary(full: boolean) {
+  if (full) {
+    if (fullCache && libraryCache) return Promise.resolve(libraryCache);
+    fullPromise ??= loadLibrary()
+      .then((next) => { libraryCache = next; fullCache = true; return next; })
+      .catch((error: unknown) => { fullPromise = null; throw error; });
+    return fullPromise;
+  }
+  if (libraryCache) return Promise.resolve(libraryCache);
+  recentPromise ??= loadRecent()
+    .then((next) => { if (!fullCache) libraryCache = next; return libraryCache ?? next; })
+    .catch((error: unknown) => { recentPromise = null; throw error; });
+  return recentPromise;
+}
+
+export function prefetchRecordings() {
+  if (typeof window === "undefined") return;
+  void requestLibrary(false).catch(() => undefined);
+}
 
 const CATEGORY_ORDER = ["Fajr", "Zuhr", "Asr", "Maghrib", "Esha", "Jumuah", "Ramadaan", "Special", "Nikah", "Nikahs"];
 const MONTH_ORDER = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -75,12 +98,16 @@ export function RecordingList({ limit }: { limit?: number }) {
 
   useEffect(() => {
     let cancelled = false;
-    if (libraryCache) return;
-    loadLibrary()
-      .then((next) => { libraryCache = next; if (!cancelled) setRecords(next); })
-      .catch(() => { if (!cancelled) setFailed(true); });
+    const paint = (next: Recording[]) => { if (!cancelled) setRecords(next); };
+    if (libraryCache) paint(libraryCache);
+    if (limit && libraryCache) return;
+    if (!limit && fullCache && libraryCache) return;
+    if (!limit) void requestLibrary(false).then(paint).catch(() => undefined);
+    requestLibrary(!limit)
+      .then(paint)
+      .catch(() => { if (!cancelled && !libraryCache) setFailed(true); });
     return () => { cancelled = true; };
-  }, []);
+  }, [limit]);
 
   if (failed) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">The recording library could not be loaded. Try again in a moment.</p>;
   if (!records) return <p className={`rounded-2xl border border-dashed border-border p-8 text-muted-foreground ${limit ? "min-h-64" : "min-h-[40vh]"}`}>Loading recordings…</p>;
