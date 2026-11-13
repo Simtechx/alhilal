@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Play, Radio } from "lucide-react";
+import { ArrowRight, Radio } from "lucide-react";
 import masjid from "@/assets/masjid.webp.asset.json";
 import { SiteShell } from "@/components/site-shell";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
-import { links } from "@/lib/masjid-data";
+import { links, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,7 +26,7 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{eyebrow}</p>
-          <h2 className="mt-3 text-4xl md:text-5xl">{title} {accent && <span className="accent-italic">{accent}</span>}</h2>
+          <h2 className="mt-3 text-3xl sm:text-4xl lg:text-5xl">{title} {accent && <span className="accent-italic">{accent}</span>}</h2>
         </div>
         {action}
       </div>
@@ -42,13 +42,13 @@ function Index() {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-16">
         <div className="fade-up">
           <p className="eyebrow">Overport · Durban</p>
-          <h1 className="mt-5 text-5xl leading-[1.04] sm:text-6xl xl:text-7xl">
+          <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl">
             A Place of Worship.<br /><span className="accent-italic">A Centre of Guidance.</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">Serving the community since 2004.</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/live" className="inline-flex h-13 items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground transition hover:bg-accent"><Radio size={17} /> Listen Live</Link>
-            <Link to="/audio" className="inline-flex h-13 items-center gap-2 rounded-full border border-primary/25 px-7 py-3.5 font-semibold text-primary transition hover:bg-secondary">Explore Recordings <ArrowRight size={16} /></Link>
+            <Link to="/live" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition hover:bg-accent sm:px-7"><Radio size={17} /> Listen Live</Link>
+            <Link to="/audio" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/25 px-6 py-3.5 font-semibold text-primary transition hover:bg-secondary sm:px-7">Explore Recordings <ArrowRight size={16} /></Link>
           </div>
         </div>
         <div className="fade-up relative">
@@ -64,7 +64,7 @@ function Index() {
       <section className="mx-auto grid max-w-7xl gap-6 px-5 md:px-8 lg:grid-cols-[2fr_3fr]">
         <JumuahCard />
         <div className="rounded-[2rem] border border-border bg-card p-8 md:p-10">
-          <div className="mb-6 flex items-center justify-between">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow">Audio</p><h2 className="mt-2 text-3xl">Latest <span className="accent-italic">Recordings</span></h2></div>
             <Link to="/audio" className="text-sm font-semibold text-primary hover:underline">View all →</Link>
           </div>
@@ -81,18 +81,12 @@ function Index() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-2">
           <div>
             <p className="eyebrow !text-champagne">Live Audio</p>
-            <h2 className="mt-4 text-4xl md:text-6xl">Listen from <span className="italic text-champagne">wherever you are.</span></h2>
+            <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Listen from <span className="italic text-champagne">wherever you are.</span></h2>
             <p className="mt-5 max-w-md opacity-75">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</p>
           </div>
           <div className="glass-dark rounded-3xl p-7">
-            <div className="flex items-center gap-4">
-              <a href={links.live} target="_blank" rel="noreferrer" aria-label="Open live stream" className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-champagne text-primary transition hover:scale-105"><Play size={24} className="ml-1" /></a>
-              <div>
-                <p className="font-serif text-2xl">Masjid Al Hilal Live</p>
-                <p className="text-sm opacity-70">Opens the live player on ihilal.co.za</p>
-              </div>
-            </div>
-            <p className="mt-6 border-t border-primary-foreground/15 pt-5 text-sm opacity-70">Broadcast schedule not available.</p>
+            <iframe src={links.liveEmbed} title="Masjid Al Hilal live audio" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
+            <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
           </div>
         </div>
       </section>
@@ -101,15 +95,14 @@ function Index() {
       <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-2 lg:py-28">
         <div>
           <p className="eyebrow">Our Story</p>
-          <h2 className="mt-4 text-4xl md:text-6xl">Two decades of service to <span className="accent-italic">Overport.</span></h2>
+          <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Two decades of service to <span className="accent-italic">Overport.</span></h2>
         </div>
         <div className="space-y-6 text-lg text-muted-foreground">
-          <p>Masjid Al Hilal was established in its current form in 2004, after the transformation of the former Admiral Hotel and Liquor Store property into a masjid and Islamic Dawah Centre.</p>
-          <p>The development was completed by the Al-Hilal Trust.</p>
-          <div className="flex items-end gap-8 border-t border-border pt-6">
-            <div><p className="font-serif text-5xl text-primary">2004</p><p className="eyebrow mt-1">Established</p></div>
-            <div><p className="font-serif text-5xl text-primary">5×</p><p className="eyebrow mt-1">Daily Jamaat</p></div>
-            <Link to="/about" className="ml-auto text-sm font-semibold text-primary hover:underline">Full history →</Link>
+          {story.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-4 border-t border-border pt-6">
+            <div><p className="font-serif text-4xl text-primary sm:text-5xl">2004</p><p className="eyebrow mt-1">Established</p></div>
+            <div><p className="font-serif text-4xl text-primary sm:text-5xl">5×</p><p className="eyebrow mt-1">Daily Jamaat</p></div>
+            <Link to="/about" className="text-sm font-semibold text-primary hover:underline sm:ml-auto">Full history →</Link>
           </div>
         </div>
       </section>

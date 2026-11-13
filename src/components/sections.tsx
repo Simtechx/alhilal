@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, Image, MapPin, Megaphone } from "lucide-react";
 import { Headphones, Pause, Play } from "lucide-react";
-import { jumuah, links, nextFriday, notices, recordings } from "@/lib/masjid-data";
+import { jumuah, links, nextFriday, notices, recordingLinks, recordings } from "@/lib/masjid-data";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
 
@@ -12,7 +12,7 @@ export function JumuahCard() {
   return (
     <div className="rounded-[2rem] bg-secondary p-8 md:p-10">
       <p className="eyebrow">This Friday</p>
-      <h2 className="mt-3 text-6xl md:text-7xl"><span className="accent-italic">Jumuah</span></h2>
+      <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="accent-italic">Jumuah</span></h2>
       <p className="mt-2 text-muted-foreground">{date}</p>
       <div className="mt-8 border-t border-border pt-6">
         <p className="eyebrow">Speaker</p>
@@ -34,10 +34,14 @@ export function RecordingList({ limit }: { limit?: number }) {
   const list = limit ? recordings.slice(0, limit) : recordings;
   if (list.length === 0) {
     return (
-      <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-border p-8">
+      <div className="flex flex-col items-start gap-5 rounded-2xl border border-dashed border-border p-8">
         <Headphones className="text-teal" />
-        <p className="text-muted-foreground">Recordings are hosted on the Al Hilal audio archive.</p>
-        <a href={links.archive} target="_blank" rel="noreferrer" className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-accent">Open ihilal.co.za ↗</a>
+        <p className="text-muted-foreground">Bayaans and programmes are kept in the masjid recording library.</p>
+        <div className="flex flex-wrap gap-2">
+          {recordingLinks.map((item) => (
+            <a key={item.label} href={item.url} target="_blank" rel="noreferrer" className="rounded-full border border-primary/25 px-4 py-2 text-sm font-semibold text-primary hover:bg-secondary">{item.label}</a>
+          ))}
+        </div>
       </div>
     );
   }
@@ -68,7 +72,7 @@ export function NoticeList() {
       {current.slice(0, 3).map((n, i) => (
         <article key={n.id} className={`rounded-3xl p-7 ${i === 0 ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>
           <p className={`eyebrow ${i === 0 ? "!text-champagne" : ""}`}>{n.type} · {n.published}</p>
-          <h3 className="mt-4 text-2xl">{n.title}</h3>
+          <h3 className="mt-4 text-balance text-xl sm:text-2xl">{n.title}</h3>
           <p className="mt-3 text-sm opacity-80">{n.description}</p>
         </article>
       ))}
@@ -78,23 +82,29 @@ export function NoticeList() {
 
 export function QuickAccess() {
   const items = [
-    { label: "Notice Board", icon: Megaphone, to: "/community" as const },
-    { label: "Nikah Application", icon: FileText, to: "/community" as const },
-    { label: "I'tikaaf Application", icon: FileText, to: "/community" as const },
-    { label: "Gallery", icon: Image, to: "/about" as const },
+    { label: "Notice Board", icon: Megaphone, to: "/board" as const },
+    { label: "Nikah Application", icon: FileText, href: links.nikahForm },
+    { label: "I'tikaaf Application", icon: FileText, href: links.itikaafForm },
+    { label: "Gallery", icon: Image, to: "/about" as const, hash: "gallery" },
     { label: "Contact & Directions", icon: MapPin, to: "/contact" as const },
   ];
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border sm:grid-cols-3 lg:grid-cols-6">
-      {items.map(({ label, icon: Icon, to }) => (
-        <Link key={label} to={to} className="group flex flex-col justify-between gap-8 bg-card p-6 transition hover:bg-secondary">
-          <Icon size={20} className="text-teal" />
-          <p className="flex items-center justify-between font-medium">{label} <ArrowUpRight size={15} className="opacity-0 transition group-hover:opacity-100" /></p>
-        </Link>
-      ))}
-      <a href={links.archive} target="_blank" rel="noreferrer" className="group flex flex-col justify-between gap-8 bg-card p-6 transition hover:bg-secondary">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
+      {items.map(({ label, icon: Icon, to, href, hash }) => {
+        const className = "group flex min-w-0 flex-col justify-between gap-8 bg-card p-5 transition hover:bg-secondary sm:p-6";
+        const body = (
+          <>
+            <Icon size={20} className="text-teal" />
+            <p className="flex items-end justify-between gap-2 text-sm font-medium leading-snug sm:text-base">{label} <ArrowUpRight size={15} className="shrink-0 opacity-0 transition group-hover:opacity-100" /></p>
+          </>
+        );
+        if (href) return <a key={label} href={href} target="_blank" rel="noreferrer" className={className}>{body}</a>;
+        if (hash && to) return <Link key={label} to={to} hash={hash} className={className}>{body}</Link>;
+        return <Link key={label} to={to!} className={className}>{body}</Link>;
+      })}
+      <a href={links.archive} target="_blank" rel="noreferrer" className="group flex min-w-0 flex-col justify-between gap-8 bg-card p-5 transition hover:bg-secondary sm:p-6">
         <Headphones size={20} className="text-teal" />
-        <p className="flex items-center justify-between font-medium">Audio Archive <ArrowUpRight size={15} /></p>
+        <p className="flex items-end justify-between gap-2 text-sm font-medium leading-snug sm:text-base">Audio Archive <ArrowUpRight size={15} className="shrink-0" /></p>
       </a>
     </div>
   );

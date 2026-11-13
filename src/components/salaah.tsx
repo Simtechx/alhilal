@@ -30,16 +30,16 @@ export function SalaahGrid() {
   const next = now === null ? -1 : nextJamaat(timetable.prayers, now).index;
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {timetable.prayers.map((p, i) => {
           const active = i === next;
           return (
-            <div key={p.name} className={`rounded-2xl border p-6 transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"} ${i === 4 ? "col-span-2 sm:col-span-1" : ""}`}>
-              <div className="flex items-center justify-between">
+            <div key={p.name} className={`min-w-0 rounded-2xl border p-4 transition-colors sm:p-6 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"} ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}>
+              <div className="flex flex-wrap items-center justify-between gap-1">
                 <p className={`eyebrow ${active ? "!text-champagne" : ""}`}>{p.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
               </div>
-              <p className="tnum mt-6 font-serif text-5xl">{p.jamaat}</p>
+              <p className="tnum mt-4 font-serif text-3xl sm:mt-6 sm:text-5xl">{p.jamaat}</p>
               {p.azaan && <p className={`tnum mt-2 text-sm ${active ? "opacity-70" : "text-muted-foreground"}`}>Azaan {p.azaan}</p>}
             </div>
           );
@@ -50,9 +50,16 @@ export function SalaahGrid() {
           <p key={s.label} className="text-muted-foreground">{s.label} <span className="tnum ml-1 font-semibold text-foreground">{s.time}</span></p>
         ))}
       </div>
-      {!timetable.verified && (
-        <p className="mt-4 text-xs text-muted-foreground">Sample times shown — awaiting confirmation from the masjid. Please verify with the notice board.</p>
+      {timetable.notes.length > 0 && (
+        <ul className="mt-4 space-y-1 text-sm text-muted-foreground">
+          {timetable.notes.map((note) => <li key={note}>{note}</li>)}
+        </ul>
       )}
+      <p className="mt-4 text-xs text-muted-foreground">
+        {timetable.verified
+          ? `Times as published by the masjid · ${timetable.effectiveDate}`
+          : "Sample times shown — awaiting confirmation from the masjid. Please verify with the notice board."}
+      </p>
     </div>
   );
 }

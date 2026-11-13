@@ -4,27 +4,32 @@ export const TZ = "Africa/Johannesburg";
 export type Prayer = { name: string; azaan?: string; jamaat: string };
 
 export const timetable = {
-  // Set to true once the masjid committee has confirmed these times.
-  verified: false,
-  effectiveDate: "Sample timetable",
-  lastVerified: null as string | null,
+  // Published on alhilal.co.za and the masjid notice board on 13 November 2026.
+  verified: true,
+  effectiveDate: "13 November 2026",
+  lastVerified: "2026-11-13",
   prayers: [
-    { name: "Fajr", azaan: "04:05", jamaat: "04:30" },
-    { name: "Zuhr", azaan: "12:15", jamaat: "12:45" },
-    { name: "Asr", azaan: "15:45", jamaat: "16:00" },
-    { name: "Maghrib", azaan: "18:35", jamaat: "18:38" },
-    { name: "Esha", azaan: "19:50", jamaat: "20:00" },
+    { name: "Fajr", azaan: "04:00", jamaat: "04:25" },
+    { name: "Zuhr", azaan: "12:15", jamaat: "12:30" },
+    { name: "Asr", azaan: "17:15", jamaat: "17:30" },
+    { name: "Maghrib", jamaat: "18:30" },
+    { name: "Esha", azaan: "20:00", jamaat: "20:10" },
   ] as Prayer[],
   secondary: [
-    { label: "Sehri ends", time: "03:55" },
-    { label: "Sunrise", time: "05:00" },
-    { label: "Zawaal", time: "11:52" },
-    { label: "Sunset", time: "18:35" },
+    { label: "Sehri ends", time: "03:24" },
+    { label: "Sunrise", time: "04:53" },
+    { label: "Ishraaq", time: "05:08" },
+    { label: "Zawaal", time: "11:40" },
+    { label: "Sunset", time: "18:27" },
+  ],
+  notes: [
+    "Zuhr Azaan on Sundays and public holidays is 12:15.",
+    "Friday Esha is 30 minutes after the normal Esha time (20:40).",
   ],
 };
 
 export const jumuah = {
-  speaker: null as string | null,
+  speaker: "Mufti Zubair Bhayat",
   times: [
     { label: "First Azaan", time: null as string | null },
     { label: "Bayaan", time: null as string | null },
@@ -38,13 +43,62 @@ export type Recording = { id: string; title: string; speaker: string; date: stri
 export const recordings: Recording[] = [];
 
 export type Notice = { id: string; title: string; type: string; description: string; published: string; expires?: string };
-export const notices: Notice[] = [];
+export const notices: Notice[] = [
+  {
+    id: "asr-from-tuesday",
+    title: "Asr Azaan 17:30 · Salaah 17:45",
+    type: "Salaah change",
+    description: "Insha-Allah from Tuesday, Asr Azaan is 17:30 and Asr Salaah is 17:45.",
+    published: "From Tuesday",
+  },
+  {
+    id: "esha-from-tuesday",
+    title: "Esha Azaan 20:10 · Salaah 20:20",
+    type: "Salaah change",
+    description: "Insha-Allah from Tuesday, Esha Azaan is 20:10 and Esha Salaah is 20:20.",
+    published: "From Tuesday",
+  },
+];
+
+export const story = {
+  lead: "From the Admiral Hotel and Liquor Store to Masjid Al Hilal.",
+  paragraphs: [
+    "The Al-Hilal Trust had, with the help of Almighty Allah, completed its project of a huge Masjid and Islamic Dawah Centre in 2004. Serving as a source of guidance and knowledge, it is a centre catering to the needs of Muslims in the greater Durban area.",
+    "What started out as a hotel and liquor store is now known as Masjid Al Hilal, helping Muslims fulfil their Islamic obligations and spiritual needs. The centre hosts many local, national and international Dawah groups on an ongoing basis.",
+  ],
+};
+
+export const contact = {
+  address: "139 Crescent Street, Overport, Durban",
+  phoneDisplay: "+27 73 123 4517",
+  phoneHref: "tel:+27731234517",
+  email: "info@alhilal.co.za",
+  whatsapp: "https://wa.me/27731234517",
+  youtube: "https://www.youtube.com/c/MusjidAlHilalDurbanSA",
+};
 
 export const links = {
-  archive: "https://ihilal.co.za",
-  live: "https://ihilal.co.za",
-  directions: "https://www.google.com/maps/search/?api=1&query=Masjid+Al+Hilal+Overport+Durban",
+  archive: "https://ihilal.co.za/",
+  live: "https://mixlr.com/ihilal",
+  liveEmbed: "https://mixlr.com/users/4215790/embed",
+  directions: "https://www.google.com/maps/search/?api=1&query=Musjid+Al+Hilal+139+Crescent+Street+Overport+Durban",
+  map: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d6922.421775532976!2d30.998509000000002!3d-29.829334000000003!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1ef70748ae2d6c4d%3A0xb9c3e5d63636e96e!2sMusjid%20Al%20Hilal!5e0!3m2!1sen!2sus!4v1663748121792!5m2!1sen!2sus",
+  nikahForm: "https://alhilal.co.za/assets/img/nikaah_form.pdf",
+  itikaafForm: "https://alhilal.co.za/Itikaaf%20Form%202026_v1.pdf",
 };
+
+export const recordingLinks = [
+  { label: "2025", url: "https://alhilal.co.za/2025.html" },
+  { label: "2024", url: "https://alhilal.co.za/2024.html" },
+  { label: "2023", url: "https://alhilal.co.za/2023.html" },
+  { label: "Full archive", url: "https://ihilal.co.za/" },
+];
+
+const galleryNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29];
+export const gallery = galleryNumbers.map((n) => ({
+  src: `https://alhilal.co.za/assets/img/gallery/pic%20${n}.jpg`,
+  alt: `Masjid Al Hilal, photo ${n}`,
+}));
 
 /** Minutes since midnight in Durban. */
 export function durbanNow(date = new Date()) {

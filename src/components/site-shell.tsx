@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Clock, Headphones, Home, Menu, Radio, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import logo from "@/assets/logo.jpg.asset.json";
-import { links } from "@/lib/masjid-data";
+import { contact, links } from "@/lib/masjid-data";
 
 const nav = [
   { to: "/", label: "Home" },
@@ -30,28 +30,38 @@ export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen pb-20 md:pb-0">
       <header className="sticky top-0 z-30 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 py-4 md:px-8">
-          <Wordmark />
-          <nav className="hidden items-center gap-7 lg:flex">
-            {nav.map((n) => (
+        <div className="mx-auto max-w-7xl px-5 md:px-8">
+          <div className="flex min-h-16 items-center justify-between gap-3 py-3">
+            <Wordmark />
+            <nav className="hidden items-center gap-5 xl:gap-7 lg:flex">
+              {nav.map((n) => (
+                <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
+                  className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary data-[status=active]:font-semibold">
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <Link to="/live" className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:inline-flex">
+                <Radio size={15} /> Listen Live
+              </Link>
+              <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-full border border-border md:hidden" aria-label="Menu" aria-expanded={open}>
+                {open ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </div>
+          <nav className="hidden flex-wrap gap-x-5 gap-y-2 pb-4 md:flex lg:hidden">
+            {[...nav, { to: "/board", label: "Notice Board" } as const, { to: "/contact", label: "Contact" } as const].map((n) => (
               <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary data-[status=active]:font-semibold">
+                className="text-sm text-muted-foreground transition-colors hover:text-foreground data-[status=active]:font-semibold data-[status=active]:text-primary">
                 {n.label}
               </Link>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <Link to="/live" className="hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:inline-flex">
-              <Radio size={15} /> Listen Live
-            </Link>
-            <button onClick={() => setOpen(!open)} className="grid h-10 w-10 place-items-center rounded-full border border-border lg:hidden" aria-label="Menu">
-              {open ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
         </div>
         {open && (
-          <nav className="border-t border-border bg-background px-5 py-4 lg:hidden">
-            {[...nav, { to: "/contact", label: "Contact" } as const].map((n) => (
+          <nav className="border-t border-border bg-background px-5 py-4 md:hidden">
+            {[...nav, { to: "/board", label: "Notice Board" } as const, { to: "/contact", label: "Contact" } as const].map((n) => (
               <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="block py-3 font-serif text-2xl text-foreground data-[status=active]:text-primary">{n.label}</Link>
             ))}
           </nav>
@@ -61,14 +71,18 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <main>{children}</main>
 
       <footer className="mt-24 border-t border-border bg-secondary">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:grid-cols-4 md:px-8">
-          <div className="md:col-span-2">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
+          <div className="sm:col-span-2">
             <Wordmark />
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">A place of worship and a centre of guidance in Overport, Durban — serving the community since 2004.</p>
+            <p className="mt-4 text-sm text-muted-foreground">{contact.address}</p>
+            <a href={contact.phoneHref} className="mt-1 block text-sm hover:text-primary">{contact.phoneDisplay}</a>
+            <a href={`mailto:${contact.email}`} className="block text-sm hover:text-primary">{contact.email}</a>
           </div>
           <div className="space-y-2 text-sm">
             <p className="eyebrow mb-3">Visit</p>
             <Link to="/salaah" className="block hover:text-primary">Salaah Times</Link>
+            <Link to="/board" className="block hover:text-primary">Notice Board</Link>
             <Link to="/community" className="block hover:text-primary">Community</Link>
             <Link to="/contact" className="block hover:text-primary">Contact & Directions</Link>
           </div>
@@ -76,7 +90,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <p className="eyebrow mb-3">Listen</p>
             <Link to="/live" className="block hover:text-primary">Live Audio</Link>
             <Link to="/audio" className="block hover:text-primary">Audio Library</Link>
-            <a href={links.archive} target="_blank" rel="noreferrer" className="block hover:text-primary">ihilal.co.za ↗</a>
+            <a href={links.archive} target="_blank" rel="noreferrer" className="block hover:text-primary">Recording archive ↗</a>
+            <a href={contact.youtube} target="_blank" rel="noreferrer" className="block hover:text-primary">YouTube ↗</a>
+            <a href={contact.whatsapp} target="_blank" rel="noreferrer" className="block hover:text-primary">WhatsApp ↗</a>
           </div>
         </div>
         <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Al-Hilal Trust · Masjid Al Hilal</p>
@@ -103,7 +119,7 @@ export function PageHeader({ eyebrow, title, accent, children }: { eyebrow: stri
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16 pb-10 md:px-8 md:pt-24">
       <p className="eyebrow fade-up">{eyebrow}</p>
-      <h1 className="fade-up mt-4 max-w-3xl text-5xl leading-[1.05] md:text-7xl">
+      <h1 className="fade-up mt-4 max-w-3xl text-4xl leading-[1.05] sm:text-5xl lg:text-7xl">
         {title} {accent && <span className="accent-italic">{accent}</span>}
       </h1>
       {children && <div className="fade-up mt-6 max-w-xl text-lg text-muted-foreground">{children}</div>}

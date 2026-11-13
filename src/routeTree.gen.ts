@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AudioRouteImport } from './routes/audio'
+import { Route as BoardRouteImport } from './routes/board'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LiveRouteImport } from './routes/live'
@@ -30,6 +31,11 @@ const AboutRoute = AboutRouteImport.update({
 const AudioRoute = AudioRouteImport.update({
   id: '/audio',
   path: '/audio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardRoute = BoardRouteImport.update({
+  id: '/board',
+  path: '/board',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
+  '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/live': typeof LiveRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
+  '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/live': typeof LiveRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
+  '/board': typeof BoardRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/live': typeof LiveRoute
@@ -84,15 +93,30 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/audio' | '/community' | '/contact' | '/live' | '/salaah'
+    | '/'
+    | '/about'
+    | '/audio'
+    | '/board'
+    | '/community'
+    | '/contact'
+    | '/live'
+    | '/salaah'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/about' | '/audio' | '/community' | '/contact' | '/live' | '/salaah'
+    | '/'
+    | '/about'
+    | '/audio'
+    | '/board'
+    | '/community'
+    | '/contact'
+    | '/live'
+    | '/salaah'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/audio'
+    | '/board'
     | '/community'
     | '/contact'
     | '/live'
@@ -103,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AudioRoute: typeof AudioRoute
+  BoardRoute: typeof BoardRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
   LiveRoute: typeof LiveRoute
@@ -130,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/audio'
       fullPath: '/audio'
       preLoaderRoute: typeof AudioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/board': {
+      id: '/board'
+      path: '/board'
+      fullPath: '/board'
+      preLoaderRoute: typeof BoardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -167,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AudioRoute: AudioRoute,
+  BoardRoute: BoardRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
   LiveRoute: LiveRoute,
