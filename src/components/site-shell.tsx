@@ -3,8 +3,8 @@ import { Clock, Headphones, Home, Menu, Radio, X, type LucideIcon } from "lucide
 import { useEffect, useState, type ReactNode } from "react";
 import { contact, links } from "@/lib/masjid-data";
 
-/** Official lockup mark — public root (avoids Logos/ case path issues). */
-const LOGO_SRC = "/hilalogo.jpg";
+/** Emblem for chrome; full lockup is /hLogo.png (offline / splash). */
+const LOGO_SRC = "/hbelm-176.png";
 
 /* 1. Nav */
 const pages: { to: "/" | "/salaah" | "/audio" | "/live" | "/community" | "/about" | "/board" | "/contact"; label: string; short?: string; icon?: LucideIcon }[] = [

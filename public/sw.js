@@ -1,10 +1,11 @@
 /* Al Hilal shell. Lecture files and the download route stay on the network. */
-const CACHE = "alhilal-shell-v4";
+const CACHE = "alhilal-shell-v5";
 const PRECACHE = [
   "/",
   "/offline.html",
   "/manifest.webmanifest",
-  "/hilalogo.jpg",
+  "/hbelm-176.png",
+  "/hLogo.png",
   "/pwa-192.png",
   "/pwa-512.png",
   "/pwa-maskable-512.png",
