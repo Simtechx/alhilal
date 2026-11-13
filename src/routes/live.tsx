@@ -4,6 +4,7 @@ import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/live")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Live Audio — Masjid Al Hilal" },

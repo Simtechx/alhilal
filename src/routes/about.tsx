@@ -4,6 +4,7 @@ import { SiteShell, PageHeader } from "@/components/site-shell";
 import { gallery, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/about")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Our Story — Masjid Al Hilal" },

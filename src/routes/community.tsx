@@ -5,6 +5,7 @@ import { NoticeList, QuickAccess } from "@/components/sections";
 import { links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/community")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Community — Masjid Al Hilal" },

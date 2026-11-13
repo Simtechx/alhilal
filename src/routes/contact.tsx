@@ -4,6 +4,7 @@ import { SiteShell, PageHeader } from "@/components/site-shell";
 import { contact, links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Contact & Directions — Masjid Al Hilal" },

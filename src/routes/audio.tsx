@@ -3,6 +3,7 @@ import { SiteShell, PageHeader } from "@/components/site-shell";
 import { RecordingList } from "@/components/sections";
 
 export const Route = createFileRoute("/audio")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Audio Library — Masjid Al Hilal" },

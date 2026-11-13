@@ -8,6 +8,7 @@ import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components
 import { links, story } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Masjid Al Hilal — Overport, Durban" },
