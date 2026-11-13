@@ -64,7 +64,7 @@ function Index() {
 
       <section className="mx-auto grid max-w-7xl gap-6 px-5 md:px-8 lg:grid-cols-[2fr_3fr]">
         <JumuahCard />
-        <div className="rounded-[2rem] border border-border bg-card p-8 md:p-10">
+        <div className="rounded-[2rem] border border-border bg-[oklch(0.945_0.006_100)] p-8 md:p-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow">Audio</p><h2 className="mt-2 text-3xl">Latest <span className="accent-italic">Recordings</span></h2></div>
             <Link to="/audio" className="text-sm font-semibold text-primary hover:underline">View all →</Link>
@@ -78,7 +78,7 @@ function Index() {
       </Section>
 
       {/* Live */}
-      <section className="mx-3 rounded-[2.5rem] bg-primary text-primary-foreground md:mx-8">
+      <section className="mx-3 rounded-[2.5rem] border-[0.5mm] border-champagne bg-primary text-primary-foreground md:mx-8">
         <div className="mx-auto max-w-6xl px-6 py-16 md:px-10 md:py-24">
           <div>
             <p className="eyebrow !text-champagne">Live Audio</p>

@@ -11,22 +11,26 @@ export function JumuahCard() {
   useEffect(() => setDate(nextFriday().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })), []);
   const confirmed = jumuah.times.filter((t) => t.time);
   return (
-    <div className="rounded-[2rem] bg-ink p-8 text-ink-foreground md:p-10">
-      <p className="eyebrow !text-champagne">This Friday</p>
-      <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="italic text-champagne">Jumuah</span></h2>
-      <p className="mt-2 text-ink-foreground/70">{date}</p>
-      <div className="mt-8 border-t border-ink-foreground/15 pt-6">
-        <p className="eyebrow !text-champagne">Speaker</p>
-        <p className="mt-2 font-serif text-2xl">{jumuah.speaker ?? "Speaker to be confirmed."}</p>
+    <div className="relative overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-ink p-8 text-ink-foreground md:p-10">
+      <img src="/nu/06_nuHilal.webp" alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-30" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/82 to-ink/55" aria-hidden />
+      <div className="relative">
+        <p className="eyebrow !text-champagne">This Friday</p>
+        <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="italic text-champagne">Jumuah</span></h2>
+        <p className="mt-2 text-ink-foreground/70">{date}</p>
+        <div className="mt-8 border-t border-ink-foreground/15 pt-6">
+          <p className="eyebrow !text-champagne">Speaker</p>
+          <p className="mt-2 font-serif text-2xl">{jumuah.speaker ?? "Speaker to be confirmed."}</p>
+        </div>
+        {confirmed.length > 0 ? (
+          <dl className="mt-6 grid grid-cols-2 gap-4">
+            {confirmed.map((t) => <div key={t.label}><dt className="eyebrow">{t.label}</dt><dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd></div>)}
+          </dl>
+        ) : (
+          <p className="mt-6 text-sm text-ink-foreground/70">Friday times will be published once confirmed.</p>
+        )}
+        {jumuah.note && <p className="mt-6 text-sm text-ink-foreground/70">{jumuah.note}</p>}
       </div>
-      {confirmed.length > 0 ? (
-        <dl className="mt-6 grid grid-cols-2 gap-4">
-          {confirmed.map((t) => <div key={t.label}><dt className="eyebrow">{t.label}</dt><dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd></div>)}
-        </dl>
-      ) : (
-        <p className="mt-6 text-sm text-ink-foreground/70">Friday times will be published once confirmed.</p>
-      )}
-      {jumuah.note && <p className="mt-6 text-sm text-ink-foreground/70">{jumuah.note}</p>}
     </div>
   );
 }
@@ -109,7 +113,7 @@ export function NoticeList() {
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {current.slice(0, 3).map((n, i) => (
-        <article key={n.id} className={`rounded-3xl p-7 ${i === 0 ? "bg-primary text-primary-foreground shadow-soft" : i === 1 ? "bg-surface shadow-soft" : "bg-surface-3"}`}>
+        <article key={n.id} className={`rounded-3xl border-[0.5mm] border-champagne p-7 ${i === 0 ? "bg-primary text-primary-foreground shadow-soft" : i === 1 ? "bg-surface shadow-soft" : "bg-surface-3"}`}>
           <p className={`eyebrow ${i === 0 ? "!text-champagne" : ""}`}>{n.type} · {n.published}</p>
           <h3 className="mt-4 text-balance text-xl sm:text-2xl">{n.title}</h3>
           <p className="mt-3 text-sm opacity-80">{n.description}</p>
@@ -131,18 +135,11 @@ export function QuickAccess() {
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
       {items.map(({ label, icon: Icon, to, href, hash }, index) => {
-        const shade = [
-          "bg-card",
-          "bg-secondary",
-          "bg-[oklch(0.94_0.028_80)]",
-          "bg-[oklch(0.94_0.02_165)]",
-          "bg-[oklch(0.90_0.02_85)]",
-          "bg-[oklch(0.96_0.016_150)]",
-        ][index];
-        const className = `group flex min-w-0 flex-col justify-between gap-8 p-5 transition hover:brightness-95 sm:p-6 ${shade}`;
+        const dark = index % 2 === 0;
+        const className = `group flex min-w-0 flex-col justify-between gap-8 p-5 transition sm:p-6 ${dark ? "bg-primary text-primary-foreground hover:bg-accent" : "bg-[oklch(0.915_0.017_85)] text-foreground hover:bg-[oklch(0.90_0.02_85)]"}`;
         const body = (
           <>
-            <Icon size={20} className="text-teal" />
+            <Icon size={20} className={dark ? "text-champagne" : "text-teal"} />
             <p className="flex items-end justify-between gap-2 text-sm font-medium leading-snug sm:text-base">{label} <ArrowUpRight size={15} className="shrink-0 opacity-0 transition group-hover:opacity-100" /></p>
           </>
         );
