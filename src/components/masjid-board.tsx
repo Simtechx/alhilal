@@ -4,6 +4,14 @@ import { useNow } from "./salaah";
 import { Wordmark } from "./site-shell";
 
 const tileLabel: Record<string, string> = { Maghrib: "Maghrib / Iftaar" };
+const stoneGreen = "bg-[oklch(0.87_0.028_165)]";
+const stoneGrey = "bg-[oklch(0.86_0.012_85)]";
+const dayMarks = ["Sunrise", "Ishraaq", "Zawaal"];
+
+const toMin = (t: string) => {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return h * 60 + m;
+};
 
 function useClock() {
   const [clock, setClock] = useState("");
@@ -38,6 +46,9 @@ export function MasjidBoard() {
     const row = timetable.secondary.find((item) => item.label === label);
     return row ? [row] : [];
   });
+  const nextMark = now === null
+    ? ""
+    : (bottom.find((item) => dayMarks.includes(item.label) && toMin(item.time) > now) ?? bottom.find((item) => item.label === "Sunrise"))?.label ?? "";
   const sunset = timetable.secondary.find((item) => item.label === "Sunset");
   const ticker = [
     ...timetable.prayers.filter((prayer) => prayer.azaan).map((prayer) => `${prayer.name} Azaan ${prayer.azaan}`),
@@ -66,7 +77,7 @@ export function MasjidBoard() {
           const jumuahTone = prayer.name === "Khutbah";
           const grey = prayer.name === "Fajr" || prayer.name === "Zuhr" || prayer.name === "Esha";
           return (
-            <section key={prayer.name} className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${active && !jumuahTone ? "bg-primary text-primary-foreground" : jumuahTone ? "bg-[oklch(0.87_0.028_165)]" : grey ? "bg-[oklch(0.945_0.006_100)]" : "bg-surface-2"}`}>
+            <section key={prayer.name} className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${active && !jumuahTone ? "bg-primary text-primary-foreground" : jumuahTone ? stoneGreen : grey ? "bg-[oklch(0.945_0.006_100)]" : "bg-surface-2"}`}>
               <div className="flex flex-wrap items-center justify-center gap-1">
                 <p className={`eyebrow ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
@@ -75,7 +86,7 @@ export function MasjidBoard() {
             </section>
           );
         })}
-        <section className="flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne bg-[oklch(0.87_0.028_165)] p-4 text-center sm:p-5 md:p-7">
+        <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${stoneGreen}`}>
           <p className="eyebrow">Jumuah by</p>
           <p className="mt-4 font-serif text-3xl leading-tight text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
         </section>
@@ -83,7 +94,7 @@ export function MasjidBoard() {
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {bottom.map((item) => (
-          <p key={item.label} className="rounded-2xl border-[0.35mm] border-champagne bg-surface-2 px-4 py-3 text-center">
+          <p key={item.label} className={`rounded-2xl border-[0.35mm] border-champagne px-4 py-3 text-center ${item.label === nextMark ? stoneGrey : "bg-surface-2"}`}>
             <span className="eyebrow block">{item.label}</span>
             <span className="tnum mt-1 block font-serif text-2xl text-foreground sm:text-3xl lg:text-4xl">{item.time}</span>
           </p>
