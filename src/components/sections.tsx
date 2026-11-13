@@ -52,10 +52,18 @@ function RecordingCard({ recording }: { recording: Recording }) {
   );
 }
 
+const CATEGORY_ORDER = ["Fajr", "Zuhr", "Asr", "Maghrib", "Esha", "Jumuah", "Ramadaan", "Special", "Nikah", "Nikahs"];
+
+function categoryRank(name: string) {
+  const index = CATEGORY_ORDER.findIndex((item) => item.toLowerCase() === name.toLowerCase());
+  return index === -1 ? CATEGORY_ORDER.length : index;
+}
+
 export function RecordingList({ limit }: { limit?: number }) {
   const [records, setRecords] = useState<Recording[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [year, setYear] = useState<string | null>(null);
+  const [category, setCategory] = useState("all");
 
   useEffect(() => {
     let cancelled = false;
@@ -80,22 +88,32 @@ export function RecordingList({ limit }: { limit?: number }) {
   const years = [...new Set(records.map((recording) => recording.year).filter((value): value is string => Boolean(value)))];
   const selected = year ?? years[0] ?? "all";
   const shown = selected === "all" ? records : records.filter((recording) => recording.year === selected);
-  const categories = [...new Set(shown.map((recording) => recording.category ?? "Recordings"))];
+  const categories = [...new Set(shown.map((recording) => recording.category ?? "Recordings"))].sort((a, b) => categoryRank(a) - categoryRank(b) || a.localeCompare(b));
+  const selectedCategory = category !== "all" && categories.includes(category) ? category : "all";
+  const visible = selectedCategory === "all" ? categories : [selectedCategory];
+  const chip = (on: boolean) => `rounded-full border px-4 py-2 text-sm font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`;
+  const chooseYear = (next: string) => { setYear(next); setCategory("all"); };
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {years.map((item) => (
-          <button key={item} type="button" onClick={() => setYear(item)} className={`rounded-full border px-4 py-2 text-sm font-semibold ${selected === item ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`}>{item}</button>
+          <button key={item} type="button" onClick={() => chooseYear(item)} className={chip(selected === item)}>{item}</button>
         ))}
-        <button type="button" onClick={() => setYear("all")} className={`rounded-full border px-4 py-2 text-sm font-semibold ${selected === "all" ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`}>All</button>
+        <button type="button" onClick={() => chooseYear("all")} className={chip(selected === "all")}>All</button>
+      </div>
+      <div className="mb-8 mt-3 flex flex-wrap gap-2">
+        <button type="button" onClick={() => setCategory("all")} className={chip(selectedCategory === "all")}>All categories</button>
+        {categories.map((item) => (
+          <button key={item} type="button" onClick={() => setCategory(item)} className={chip(selectedCategory === item)}>{item}</button>
+        ))}
       </div>
       <div className="space-y-8">
-        {categories.map((category) => (
-          <section key={category}>
-            <h2 className="font-serif text-2xl">{category}</h2>
+        {visible.map((name) => (
+          <section key={name}>
+            <h2 className="font-serif text-2xl">{name}</h2>
             <div className="mt-3 grid gap-3">
-              {shown.filter((recording) => (recording.category ?? "Recordings") === category).map((recording) => (
+              {shown.filter((recording) => (recording.category ?? "Recordings") === name).map((recording) => (
                 <RecordingCard key={recording.id} recording={recording} />
               ))}
             </div>
