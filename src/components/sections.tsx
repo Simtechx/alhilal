@@ -25,6 +25,7 @@ export function JumuahCard() {
       ) : (
         <p className="mt-6 text-sm text-muted-foreground">Friday times will be published once confirmed.</p>
       )}
+      {jumuah.note && <p className="mt-6 text-sm text-muted-foreground">{jumuah.note}</p>}
     </div>
   );
 }

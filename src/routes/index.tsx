@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
-import masjid from "@/assets/masjid.webp.asset.json";
+import { HeroPhotos } from "@/components/hero-photos";
+import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { SiteShell } from "@/components/site-shell";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
@@ -43,7 +44,7 @@ function Index() {
         <div className="fade-up">
           <p className="eyebrow">Overport · Durban</p>
           <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl">
-            A Place of Worship.<br /><span className="accent-italic">A Centre of Guidance.</span>
+            A Place of Inspiration.<br /><span className="accent-italic">A Centre of Guidance.</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">Serving the community since 2004.</p>
           <div className="mt-9 flex flex-wrap gap-3">
@@ -52,8 +53,8 @@ function Index() {
           </div>
         </div>
         <div className="fade-up relative">
-          <img src={masjid.url} alt="Masjid Al Hilal building in Overport, Durban" className="aspect-[4/3] w-full rounded-[2rem] object-cover lg:aspect-[5/4]" />
-          <div className="mt-4 sm:absolute sm:bottom-6 sm:left-6 sm:mt-0"><NextJamaatPill /></div>
+          <HeroPhotos />
+          <div className="relative z-10 mt-4 sm:absolute sm:bottom-6 sm:left-6 sm:mt-0"><NextJamaatPill /></div>
         </div>
       </section>
 
@@ -84,9 +85,17 @@ function Index() {
             <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Listen from <span className="italic text-champagne">wherever you are.</span></h2>
             <p className="mt-5 max-w-md opacity-75">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</p>
           </div>
-          <div className="glass-dark rounded-3xl p-7">
-            <iframe src={links.liveEmbed} title="Masjid Al Hilal live audio" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
-            <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
+          <div className="space-y-6">
+            <div className="glass-dark rounded-3xl p-7">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
+              <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
+              <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
+            </div>
+            <div className="glass-dark rounded-3xl p-7">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
+              <LiveMasjidPlayer />
+              <p className="mt-4 text-sm opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>
+            </div>
           </div>
         </div>
       </section>

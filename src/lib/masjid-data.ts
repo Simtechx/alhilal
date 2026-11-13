@@ -24,16 +24,33 @@ export const timetable = {
   ],
   notes: [
     "Zuhr Azaan on Sundays and public holidays is 12:15.",
+    "On Friday only, Zuhr changes to the Khutbah at 12:45.",
     "Friday Esha is 30 minutes after the normal Esha time (20:40).",
   ],
 };
 
+/** Fixed until Jumuah times come from a live update. Applies in Durban local time. */
+export const fridayKhutbah = { replaces: "Zuhr", name: "Khutbah", jamaat: "12:45" };
+
+export function isFriday(date = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(date) === "Fri";
+}
+
+/** Salaah list for a Durban day. Friday swaps Zuhr for the Khutbah. */
+export function prayersFor(date = new Date()): Prayer[] {
+  if (!isFriday(date)) return timetable.prayers;
+  return timetable.prayers.map((prayer) =>
+    prayer.name === fridayKhutbah.replaces ? { name: fridayKhutbah.name, jamaat: fridayKhutbah.jamaat } : prayer,
+  );
+}
+
 export const jumuah = {
   speaker: "Mufti Zubair Bhayat",
+  note: "On Friday only, Zuhr changes to the Khutbah at 12:45.",
   times: [
     { label: "First Azaan", time: null as string | null },
     { label: "Bayaan", time: null as string | null },
-    { label: "Khutbah", time: null as string | null },
+    { label: "Khutbah", time: fridayKhutbah.jamaat },
     { label: "Jamaat", time: null as string | null },
   ],
 };
@@ -81,6 +98,14 @@ export const links = {
   archive: "https://ihilal.co.za/",
   live: "https://mixlr.com/ihilal",
   liveEmbed: "https://mixlr.com/users/4215790/embed",
+  liveMasjid: "https://www.livemasjid.com/ihilal",
+  liveMasjidStatus: "https://www.livemasjid.com/api/status-json.xsl",
+  liveMasjidMount: "ihilal",
+  /** Direct feeds used by LiveMasjid's own player (mp3 first, then the mount). */
+  liveMasjidStreams: [
+    { src: "https://relay.livemasjid.com:8443/ihilal.mp3", type: "audio/mpeg" },
+    { src: "https://relay.livemasjid.com:8443/ihilal", type: "audio/ogg" },
+  ],
   directions: "https://www.google.com/maps/search/?api=1&query=Musjid+Al+Hilal+139+Crescent+Street+Overport+Durban",
   map: "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d6922.421775532976!2d30.998509000000002!3d-29.829334000000003!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x1ef70748ae2d6c4d%3A0xb9c3e5d63636e96e!2sMusjid%20Al%20Hilal!5e0!3m2!1sen!2sus!4v1663748121792!5m2!1sen!2sus",
   nikahForm: "https://alhilal.co.za/assets/img/nikaah_form.pdf",
@@ -93,6 +118,15 @@ export const recordingLinks = [
   { label: "2023", url: "https://alhilal.co.za/2023.html" },
   { label: "Full archive", url: "https://ihilal.co.za/" },
 ];
+
+/** Five hero frames chosen for a clear building, a different angle, and a crop that still reads at 4:3. */
+export const heroSlides = [
+  { src: "/nu/01_nuHilal.webp", alt: "Masjid Al Hilal from the courtyard in Overport", position: "object-center" },
+  { src: "/nu/05_nuHilal.webp", alt: "The Musjid Al Hilal gateway", position: "object-[center_40%]" },
+  { src: "/nu/07_nuHilal.webp", alt: "Masjid Al Hilal along the palm-lined street", position: "object-center" },
+  { src: "/nu/03_nuHilal.webp", alt: "The masjid entrance at sunset", position: "object-[30%_center]" },
+  { src: "/nu/08_nuHilal.webp", alt: "Masjid Al Hilal and its dome in the evening light", position: "object-[65%_center]" },
+] as const;
 
 const galleryNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 28, 29];
 export const gallery = galleryNumbers.map((n) => ({

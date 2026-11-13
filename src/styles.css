@@ -33,6 +33,7 @@
   --color-ring: var(--ring);
   --color-teal: var(--teal);
   --color-champagne: var(--champagne);
+  --color-beige-dark: var(--beige-dark);
   --color-stone: var(--stone);
 }
 
@@ -59,6 +60,7 @@
   --ring: oklch(0.45 0.07 170);
   --teal: oklch(0.45 0.07 170);
   --champagne: oklch(0.75 0.06 80);        /* #C6AC7E */
+  --beige-dark: oklch(0.34 0.03 75);       /* dark beige, near black */
   --stone: oklch(0.93 0.014 85);
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { jumuah, nextJamaat, notices, timetable, TZ } from "@/lib/masjid-data";
+import { jumuah, nextJamaat, notices, prayersFor, timetable, TZ } from "@/lib/masjid-data";
 import { useNow } from "./salaah";
 import { Wordmark } from "./site-shell";
 
@@ -32,7 +32,8 @@ export function MasjidBoard() {
   const clock = useClock();
   const now = useNow();
   const notice = useRotatingNotice();
-  const next = now === null ? -1 : nextJamaat(timetable.prayers, now).index;
+  const prayers = prayersFor();
+  const next = now === null ? -1 : nextJamaat(prayers, now).index;
   const bottom = ["Sehri ends", "Sunrise", "Ishraaq", "Zawaal"].flatMap((label) => {
     const row = timetable.secondary.find((item) => item.label === label);
     return row ? [row] : [];
@@ -60,7 +61,7 @@ export function MasjidBoard() {
       )}
 
       <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
-        {timetable.prayers.map((prayer, i) => {
+        {prayers.map((prayer, i) => {
           const active = i === next;
           return (
             <section key={prayer.name} className={`flex min-w-0 flex-col justify-between rounded-[1.75rem] border p-4 sm:p-5 md:p-7 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>

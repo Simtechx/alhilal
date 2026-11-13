@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteShell, PageHeader } from "@/components/site-shell";
+import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { links } from "@/lib/masjid-data";
 
 export const Route = createFileRoute("/live")({
@@ -21,11 +22,21 @@ function LivePage() {
     <SiteShell>
       <PageHeader eyebrow="Live Audio" title="Listen from" accent="wherever you are.">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</PageHeader>
       <div className="mx-auto max-w-3xl px-5 md:px-8">
-        <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
-          <iframe src={links.liveEmbed} title="Masjid Al Hilal live audio" className="h-48 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
-          <p className="mt-5 text-sm opacity-75">
-            The stream plays here from Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a>
-          </p>
+        <div className="space-y-6">
+          <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
+            <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-48 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
+            <p className="mt-5 text-sm opacity-75">
+              The stream plays here from Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a>
+            </p>
+          </div>
+          <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
+            <LiveMasjidPlayer />
+            <p className="mt-5 text-sm opacity-75">
+              The second stream plays here from LiveMasjid when the masjid is on air. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a>
+            </p>
+          </div>
         </div>
       </div>
     </SiteShell>

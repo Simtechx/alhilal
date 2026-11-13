@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { nextJamaat, nextFriday } from "./masjid-data";
+import { isFriday, nextJamaat, nextFriday, prayersFor } from "./masjid-data";
 
 const p = [
   { name: "Fajr", jamaat: "04:30" }, { name: "Zuhr", jamaat: "12:45" },
@@ -15,4 +15,14 @@ describe("next jamaat", () => {
 });
 describe("next friday", () => {
   it("is always a Friday", () => expect(nextFriday(new Date("2026-11-12T10:00:00Z")).getDay()).toBe(5));
+});
+describe("friday khutbah", () => {
+  const friday = new Date("2026-11-13T10:00:00Z");
+  const thursday = new Date("2026-11-12T10:00:00Z");
+  it("is Friday in Durban", () => expect(isFriday(friday)).toBe(true));
+  it("replaces Zuhr with Khutbah at 12:45 on Friday only", () => {
+    expect(prayersFor(friday).find((p) => p.name === "Khutbah")?.jamaat).toBe("12:45");
+    expect(prayersFor(friday).some((p) => p.name === "Zuhr")).toBe(false);
+    expect(prayersFor(thursday).find((p) => p.name === "Zuhr")?.jamaat).toBe("12:30");
+  });
 });
