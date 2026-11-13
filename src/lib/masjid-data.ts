@@ -24,13 +24,13 @@ export const timetable = {
   ],
   notes: [
     "Zuhr Azaan on Sundays and public holidays is 12:15.",
-    "On Friday only, Zuhr changes to the Khutbah at 12:45.",
+    "On Friday Only, Azaan 12:10 and Khutba at 12:45",
     "Friday Esha is 30 minutes after the normal Esha time (20:40).",
   ],
 };
 
 /** Fixed until Jumuah times come from a live update. Applies in Durban local time. */
-export const fridayKhutbah = { replaces: "Zuhr", name: "Khutbah", jamaat: "12:45" };
+export const fridayKhutbah = { replaces: "Zuhr", name: "Khutbah", azaan: "12:10", jamaat: "12:45" };
 
 export function isFriday(date = new Date()) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(date) === "Fri";
@@ -40,15 +40,15 @@ export function isFriday(date = new Date()) {
 export function prayersFor(date = new Date()): Prayer[] {
   if (!isFriday(date)) return timetable.prayers;
   return timetable.prayers.map((prayer) =>
-    prayer.name === fridayKhutbah.replaces ? { name: fridayKhutbah.name, jamaat: fridayKhutbah.jamaat } : prayer,
+    prayer.name === fridayKhutbah.replaces ? { name: fridayKhutbah.name, azaan: fridayKhutbah.azaan, jamaat: fridayKhutbah.jamaat } : prayer,
   );
 }
 
 export const jumuah = {
   speaker: "Mufti Zubair Bhayat",
-  note: "On Friday only, Zuhr changes to the Khutbah at 12:45.",
+  note: "On Friday Only, Azaan 12:10 and Khutba at 12:45",
   times: [
-    { label: "First Azaan", time: null as string | null },
+    { label: "First Azaan", time: fridayKhutbah.azaan },
     { label: "Bayaan", time: null as string | null },
     { label: "Khutbah", time: fridayKhutbah.jamaat },
     { label: "Jamaat", time: null as string | null },

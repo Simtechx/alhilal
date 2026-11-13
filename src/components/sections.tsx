@@ -130,9 +130,16 @@ export function QuickAccess() {
   ];
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
-      {items.map(({ label, icon: Icon, to, href, hash }, i) => {
-        const shade = ["bg-surface", "bg-surface-2", "bg-surface-3"][i % 3];
-        const className = `group flex min-w-0 flex-col justify-between gap-8 ${shade} p-5 transition hover:bg-surface-4 sm:p-6`;
+      {items.map(({ label, icon: Icon, to, href, hash }, index) => {
+        const shade = [
+          "bg-card",
+          "bg-secondary",
+          "bg-[oklch(0.94_0.028_80)]",
+          "bg-[oklch(0.94_0.02_165)]",
+          "bg-[oklch(0.90_0.02_85)]",
+          "bg-[oklch(0.96_0.016_150)]",
+        ][index];
+        const className = `group flex min-w-0 flex-col justify-between gap-8 p-5 transition hover:brightness-95 sm:p-6 ${shade}`;
         const body = (
           <>
             <Icon size={20} className="text-teal" />

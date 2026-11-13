@@ -22,6 +22,8 @@ describe("friday khutbah", () => {
   it("is Friday in Durban", () => expect(isFriday(friday)).toBe(true));
   it("replaces Zuhr with Khutbah at 12:45 on Friday only", () => {
     expect(prayersFor(friday).find((p) => p.name === "Khutbah")?.jamaat).toBe("12:45");
+    expect(prayersFor(friday).find((p) => p.name === "Khutbah")?.azaan).toBe("12:10");
+    expect(prayersFor(thursday).find((p) => p.name === "Zuhr")?.azaan).toBe("12:15");
     expect(prayersFor(friday).some((p) => p.name === "Zuhr")).toBe(false);
     expect(prayersFor(thursday).find((p) => p.name === "Zuhr")?.jamaat).toBe("12:30");
   });
