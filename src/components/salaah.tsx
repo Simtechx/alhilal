@@ -35,7 +35,7 @@ export function SalaahGrid() {
         {prayers.map((p, i) => {
           const active = i === next;
           return (
-            <div key={p.name} className={`min-w-0 rounded-2xl border p-4 transition-colors sm:p-6 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"} ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}>
+            <div key={p.name} className={`min-w-0 rounded-2xl border p-4 transition-colors sm:p-6 ${active ? "border-transparent bg-primary text-primary-foreground shadow-soft" : i % 2 === 0 ? "border-transparent bg-surface shadow-soft" : "border-transparent bg-surface-3"} ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <p className={`eyebrow ${active ? "!text-champagne" : ""}`}>{p.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
@@ -46,7 +46,7 @@ export function SalaahGrid() {
           );
         })}
       </div>
-      <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-border pt-5 text-sm">
+      <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 rounded-2xl bg-mist px-5 py-4 text-sm">
         {timetable.secondary.map((s) => (
           <p key={s.label} className="text-muted-foreground">{s.label} <span className="tnum ml-1 font-semibold text-foreground">{s.time}</span></p>
         ))}

@@ -34,6 +34,14 @@
   --color-teal: var(--teal);
   --color-champagne: var(--champagne);
   --color-stone: var(--stone);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-surface-4: var(--surface-4);
+  --color-mist: var(--mist);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent), 0 16px 36px -24px color-mix(in oklab, var(--foreground) 32%, transparent);
 }
 
 :root {
@@ -49,7 +57,7 @@
   --secondary: oklch(0.93 0.014 85);       /* stone #EDE9DF */
   --secondary-foreground: oklch(0.32 0.05 175);
   --muted: oklch(0.93 0.014 85);
-  --muted-foreground: oklch(0.53 0.012 150);
+  --muted-foreground: oklch(0.47 0.012 150);
   --accent: oklch(0.45 0.07 170);          /* forest teal #28675A */
   --accent-foreground: oklch(0.97 0.007 85);
   --destructive: oklch(0.55 0.2 27);
@@ -60,6 +68,14 @@
   --teal: oklch(0.45 0.07 170);
   --champagne: oklch(0.75 0.06 80);        /* #C6AC7E */
   --stone: oklch(0.93 0.014 85);
+  /* layered block shades: ivory page → white → stone → sand → clay, plus mist and ink */
+  --surface: oklch(0.995 0.003 85);
+  --surface-2: oklch(0.93 0.014 85);
+  --surface-3: oklch(0.875 0.024 82);
+  --surface-4: oklch(0.80 0.032 78);
+  --mist: oklch(0.915 0.035 168);
+  --ink: oklch(0.22 0.045 175);
+  --ink-foreground: oklch(0.95 0.008 85);
 }
 
 @layer base {

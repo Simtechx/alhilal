@@ -11,12 +11,12 @@ export function JumuahCard() {
   useEffect(() => setDate(nextFriday().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })), []);
   const confirmed = jumuah.times.filter((t) => t.time);
   return (
-    <div className="rounded-[2rem] bg-secondary p-8 md:p-10">
-      <p className="eyebrow">This Friday</p>
-      <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="accent-italic">Jumuah</span></h2>
-      <p className="mt-2 text-muted-foreground">{date}</p>
-      <div className="mt-8 border-t border-border pt-6">
-        <p className="eyebrow">Speaker</p>
+    <div className="rounded-[2rem] bg-ink p-8 text-ink-foreground md:p-10">
+      <p className="eyebrow !text-champagne">This Friday</p>
+      <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="italic text-champagne">Jumuah</span></h2>
+      <p className="mt-2 text-ink-foreground/70">{date}</p>
+      <div className="mt-8 border-t border-ink-foreground/15 pt-6">
+        <p className="eyebrow !text-champagne">Speaker</p>
         <p className="mt-2 font-serif text-2xl">{jumuah.speaker ?? "Speaker to be confirmed."}</p>
       </div>
       {confirmed.length > 0 ? (
@@ -24,9 +24,9 @@ export function JumuahCard() {
           {confirmed.map((t) => <div key={t.label}><dt className="eyebrow">{t.label}</dt><dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd></div>)}
         </dl>
       ) : (
-        <p className="mt-6 text-sm text-muted-foreground">Friday times will be published once confirmed.</p>
+        <p className="mt-6 text-sm text-ink-foreground/70">Friday times will be published once confirmed.</p>
       )}
-      {jumuah.note && <p className="mt-6 text-sm text-muted-foreground">{jumuah.note}</p>}
+      {jumuah.note && <p className="mt-6 text-sm text-ink-foreground/70">{jumuah.note}</p>}
     </div>
   );
 }
@@ -36,7 +36,7 @@ function RecordingCard({ recording }: { recording: Recording }) {
   const on = current?.id === recording.id && playing;
   const detail = [recording.category, recording.date, recording.duration].filter(Boolean).join(" · ");
   return (
-    <article className="flex items-center gap-4 rounded-2xl border border-border bg-background px-4 py-3">
+    <article className="flex items-center gap-4 rounded-2xl border border-transparent bg-surface px-4 py-3 shadow-soft transition hover:bg-surface-2">
       <button onClick={() => play(recording)} aria-label={on ? `Pause ${recording.title}` : `Play ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
         {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
       </button>
@@ -105,11 +105,11 @@ export function RecordingList({ limit }: { limit?: number }) {
 export function NoticeList() {
   const today = new Date().toISOString().slice(0, 10);
   const current = notices.filter((n) => !n.expires || n.expires >= today);
-  if (current.length === 0) return <p className="rounded-2xl border border-border bg-card px-6 py-5 text-muted-foreground">No current notices or programmes.</p>;
+  if (current.length === 0) return <p className="rounded-2xl bg-surface-2 px-6 py-5 text-muted-foreground">No current notices or programmes.</p>;
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {current.slice(0, 3).map((n, i) => (
-        <article key={n.id} className={`rounded-3xl p-7 ${i === 0 ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>
+        <article key={n.id} className={`rounded-3xl p-7 ${i === 0 ? "bg-primary text-primary-foreground shadow-soft" : i === 1 ? "bg-surface shadow-soft" : "bg-surface-3"}`}>
           <p className={`eyebrow ${i === 0 ? "!text-champagne" : ""}`}>{n.type} · {n.published}</p>
           <h3 className="mt-4 text-balance text-xl sm:text-2xl">{n.title}</h3>
           <p className="mt-3 text-sm opacity-80">{n.description}</p>
@@ -130,8 +130,9 @@ export function QuickAccess() {
   ];
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
-      {items.map(({ label, icon: Icon, to, href, hash }) => {
-        const className = "group flex min-w-0 flex-col justify-between gap-8 bg-card p-5 transition hover:bg-secondary sm:p-6";
+      {items.map(({ label, icon: Icon, to, href, hash }, i) => {
+        const shade = ["bg-surface", "bg-surface-2", "bg-surface-3"][i % 3];
+        const className = `group flex min-w-0 flex-col justify-between gap-8 ${shade} p-5 transition hover:bg-surface-4 sm:p-6`;
         const body = (
           <>
             <Icon size={20} className="text-teal" />

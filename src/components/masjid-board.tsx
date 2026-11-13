@@ -64,7 +64,7 @@ export function MasjidBoard() {
         {prayers.map((prayer, i) => {
           const active = i === next;
           return (
-            <section key={prayer.name} className={`flex min-w-0 flex-col justify-between rounded-[1.75rem] border p-4 sm:p-5 md:p-7 ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}>
+            <section key={prayer.name} className={`flex min-w-0 flex-col justify-between rounded-[1.75rem] border p-4 sm:p-5 md:p-7 ${active ? "border-transparent bg-primary text-primary-foreground" : i % 2 === 0 ? "border-transparent bg-surface" : "border-transparent bg-surface-2"}`}>
               <div className="flex flex-wrap items-center justify-between gap-1">
                 <p className={`eyebrow ${active ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
@@ -73,7 +73,7 @@ export function MasjidBoard() {
             </section>
           );
         })}
-        <section className="flex min-w-0 flex-col justify-between rounded-[1.75rem] border border-border bg-secondary p-4 sm:p-5 md:p-7">
+        <section className="flex min-w-0 flex-col justify-between rounded-[1.75rem] border border-transparent bg-surface-3 p-4 sm:p-5 md:p-7">
           <p className="eyebrow">Jumuah by</p>
           <p className="mt-4 font-serif text-3xl leading-tight text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
         </section>
@@ -81,7 +81,7 @@ export function MasjidBoard() {
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {bottom.map((item) => (
-          <p key={item.label} className="rounded-2xl bg-secondary px-4 py-3">
+          <p key={item.label} className="rounded-2xl bg-surface-2 px-4 py-3">
             <span className="eyebrow block">{item.label}</span>
             <span className="tnum mt-1 block font-serif text-2xl text-foreground sm:text-3xl lg:text-4xl">{item.time}</span>
           </p>
