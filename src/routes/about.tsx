@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import masjid from "@/assets/masjid.webp.asset.json";
+import { HeroPhotos } from "@/components/hero-photos";
 import { PageHeader } from "@/components/site-shell";
 import { gallery, story } from "@/lib/masjid-data";
 
@@ -23,7 +23,7 @@ function AboutPage() {
     <>
       <PageHeader eyebrow="Our Story" title="Two decades of service to" accent="Overport.">{story.lead}</PageHeader>
       <div className="mx-auto grid max-w-7xl gap-12 px-5 md:px-8 lg:grid-cols-2">
-        <img src={masjid.url} alt="Masjid Al Hilal" className="aspect-[4/3] w-full rounded-[2rem] object-cover" />
+        <HeroPhotos />
         <div className="space-y-6 text-lg text-muted-foreground">
           {story.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           <p className="font-serif text-6xl text-primary">2004</p>

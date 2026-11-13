@@ -99,7 +99,7 @@ export function LiveMasjidPlayer() {
   }
 
   const live = !failed && (onAir || playing);
-  const status = failed ? "Unavailable" : "Off-air";
+  const status = failed ? "Unavailable" : live ? "On air" : "Off-air";
 
   return (
     <div className="flex h-44 flex-col overflow-hidden rounded-2xl bg-white text-neutral-900">
@@ -110,19 +110,15 @@ export function LiveMasjidPlayer() {
         <div className="min-w-0 flex-1 text-center">
           <p className="text-lg font-semibold tracking-wide">IHILAL</p>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-neutral-500">LiveMasjid</p>
-          {live ? (
-            <p className="mt-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[oklch(0.45_0.11_160)] px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />
-                  <span className="relative h-1.5 w-1.5 rounded-full bg-white" />
-                </span>
-                On air
+          <p className="mt-1.5">
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white ${live ? "bg-[oklch(0.45_0.11_160)]" : "bg-neutral-400"}`}>
+              <span className="relative flex h-1.5 w-1.5">
+                {live && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-70" />}
+                <span className={`relative h-1.5 w-1.5 rounded-full ${live ? "bg-white" : "bg-neutral-200"}`} />
               </span>
-            </p>
-          ) : (
-            <p className="mt-1 text-xs text-neutral-500">{status}</p>
-          )}
+              {status}
+            </span>
+          </p>
         </div>
         <div className="hidden w-16 shrink-0 sm:block" aria-hidden />
       </div>

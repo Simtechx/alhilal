@@ -35,7 +35,7 @@ function CommunityPage() {
           <h2 className="mt-3 text-4xl">Forms</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {forms.map((form) => (
-              <a key={form.title} href={form.href} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-3xl border border-border bg-card p-6 transition hover:bg-secondary">
+              <a key={form.title} href={form.href} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-3xl border border-border bg-[oklch(0.945_0.006_100)] p-6 transition hover:bg-secondary">
                 <FileText className="text-teal" />
                 <div>
                   <p className="font-serif text-2xl">{form.title}</p>

@@ -50,11 +50,11 @@ export function MasjidBoard() {
     <div className="flex min-h-screen flex-col gap-3 bg-background p-3 sm:gap-4 sm:p-4 md:p-6 xl:h-dvh xl:overflow-hidden">
       <header className="flex items-center justify-between gap-3">
         <Wordmark />
-        <p className="tnum shrink-0 text-right font-serif text-3xl leading-none text-primary sm:text-5xl lg:text-6xl">{clock}</p>
+        <p className="tnum min-w-[8ch] shrink-0 rounded-full border-[0.35mm] border-champagne bg-[oklch(0.945_0.006_100)] px-5 py-2 text-center font-serif text-3xl leading-none text-primary sm:px-6 sm:text-5xl lg:text-6xl">{clock}</p>
       </header>
 
       {notice && (
-        <div className="rounded-3xl bg-primary px-5 py-4 text-primary-foreground sm:px-8 sm:py-5">
+        <div className="rounded-3xl border-[0.35mm] border-champagne bg-primary px-5 py-4 text-center text-primary-foreground sm:px-8 sm:py-5">
           <p className="eyebrow !text-champagne">{notice.type}</p>
           <p className="mt-2 text-balance font-serif text-xl leading-snug sm:text-2xl lg:text-4xl">{notice.description}</p>
         </div>
@@ -63,17 +63,19 @@ export function MasjidBoard() {
       <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
         {prayers.map((prayer, i) => {
           const active = i === next;
+          const jumuahTone = prayer.name === "Khutbah";
+          const grey = prayer.name === "Fajr" || prayer.name === "Zuhr" || prayer.name === "Esha";
           return (
-            <section key={prayer.name} className={`flex min-w-0 flex-col justify-between rounded-[1.75rem] border p-4 sm:p-5 md:p-7 ${active ? "border-transparent bg-primary text-primary-foreground" : i % 2 === 0 ? "border-transparent bg-surface" : "border-transparent bg-surface-2"}`}>
-              <div className="flex flex-wrap items-center justify-between gap-1">
-                <p className={`eyebrow ${active ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
+            <section key={prayer.name} className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${active && !jumuahTone ? "bg-primary text-primary-foreground" : jumuahTone ? "bg-[oklch(0.87_0.028_165)]" : grey ? "bg-[oklch(0.945_0.006_100)]" : "bg-surface-2"}`}>
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                <p className={`eyebrow ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
               </div>
-              <p className="tnum mt-4 font-serif text-3xl sm:text-5xl lg:text-7xl">{prayer.jamaat}</p>
+              <p className={`tnum mt-4 font-serif text-3xl sm:text-5xl ${grey || jumuahTone ? "lg:text-8xl xl:text-9xl" : "lg:text-7xl"}`}>{prayer.jamaat}</p>
             </section>
           );
         })}
-        <section className="flex min-w-0 flex-col justify-between rounded-[1.75rem] border border-transparent bg-surface-3 p-4 sm:p-5 md:p-7">
+        <section className="flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne bg-[oklch(0.87_0.028_165)] p-4 text-center sm:p-5 md:p-7">
           <p className="eyebrow">Jumuah by</p>
           <p className="mt-4 font-serif text-3xl leading-tight text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
         </section>
@@ -81,15 +83,15 @@ export function MasjidBoard() {
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {bottom.map((item) => (
-          <p key={item.label} className="rounded-2xl bg-surface-2 px-4 py-3">
+          <p key={item.label} className="rounded-2xl border-[0.35mm] border-champagne bg-surface-2 px-4 py-3 text-center">
             <span className="eyebrow block">{item.label}</span>
             <span className="tnum mt-1 block font-serif text-2xl text-foreground sm:text-3xl lg:text-4xl">{item.time}</span>
           </p>
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-full bg-primary text-primary-foreground">
-        <p className="board-ticker w-max whitespace-nowrap py-3 text-sm font-semibold tracking-wide">
+      <div className="overflow-hidden rounded-full border-[0.4mm] border-champagne bg-[oklch(0.945_0.006_100)] text-primary shadow-soft">
+        <p className="board-ticker w-max whitespace-nowrap py-3.5 text-sm font-medium tracking-[0.14em]">
           <span className="inline-block px-8">{tickerText}</span>
           <span className="inline-block px-8" aria-hidden="true">{tickerText}</span>
         </p>
