@@ -1,9 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Clock, Headphones, Home, Menu, Radio, X, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import logo from "@/assets/logo.jpg.asset.json";
 import { contact, links } from "@/lib/masjid-data";
 
+/** Official lockup mark — public root (avoids Logos/ case path issues). */
+const LOGO_SRC = "/hilalogo.jpg";
+
+/* 1. Nav */
 const pages: { to: "/" | "/salaah" | "/audio" | "/live" | "/community" | "/about" | "/board" | "/contact"; label: string; short?: string; icon?: LucideIcon }[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/salaah", label: "Salaah Times", short: "Salaah", icon: Clock },
@@ -18,10 +21,18 @@ const pages: { to: "/" | "/salaah" | "/audio" | "/live" | "/community" | "/about
 const headerNav = pages.filter((page) => page.to !== "/board" && page.to !== "/contact");
 const barNav = pages.filter((page) => page.icon);
 
+/* 2. Brand */
 export function Wordmark() {
   return (
     <Link to="/" className="flex items-center gap-3">
-      <img src={logo.url} alt="" className="h-8 w-auto rounded-md" />
+      <img
+        src={LOGO_SRC}
+        alt="Musjid Al Hilal"
+        width={44}
+        height={44}
+        decoding="async"
+        className="h-10 w-10 shrink-0 rounded-[0.85rem] object-cover shadow-[0_1px_2px_rgb(0_0_0/0.08)] sm:h-11 sm:w-11 sm:rounded-[1rem]"
+      />
       <span className="leading-none">
         <span className="block font-serif text-xl text-primary">Al Hilal</span>
         <span className="eyebrow !text-[0.6rem] !tracking-[0.3em]">Masjid · Overport</span>
@@ -30,6 +41,7 @@ export function Wordmark() {
   );
 }
 
+/* 3. Chrome (header / footer / mobile bar) */
 export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
@@ -51,6 +63,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <div className="flex items-center gap-2">
+              <div id="pwa-install-anchor" className="lg:hidden" />
               <Link to="/live" className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:inline-flex">
                 <Radio size={15} /> Listen Live
               </Link>
@@ -119,6 +132,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   );
 }
 
+/* 4. Inner page title */
 export function PageHeader({ eyebrow, title, accent, children }: { eyebrow: string; title: string; accent?: string; children?: ReactNode }) {
   return (
     <section className="mx-auto max-w-7xl px-5 pt-16 pb-10 md:px-8 md:pt-24">

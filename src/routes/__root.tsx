@@ -13,10 +13,13 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { AudioProvider } from "../components/audio-player";
+import { PwaInstall } from "../components/PwaInstall";
+import { PwaUpdate } from "../components/PwaUpdate";
 import { SiteShell } from "../components/site-shell";
 import { prefetchRecordings } from "../components/sections";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+/* 1. Error surfaces */
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,18 +80,24 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+/* 2. Root route + document head */
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   staticData: { sitemap: false },
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#F7F5F0" },
+      { name: "application-name", content: "Al Hilal" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "Al Hilal" },
       { title: "Masjid Al Hilal" },
       { name: "description", content: "Masjid Al Hilal, Overport, Durban" },
-            { property: "og:title", content: "Masjid Al Hilal" },
+      { property: "og:title", content: "Masjid Al Hilal" },
       { property: "og:description", content: "Masjid Al Hilal, Overport, Durban" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -98,7 +107,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/favicon.png", type: "image/png", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "preload", as: "style", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" },
@@ -110,6 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/* 3. HTML shell */
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
@@ -124,13 +137,18 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/* 4. App providers (fonts, watermark, PWA after first paint) */
 const fontStylesheet = "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = pathname === "/board" ? <Outlet /> : <SiteShell><Outlet /></SiteShell>;
-  if (pathname !== "/board") prefetchRecordings();
+
+  useEffect(() => {
+    if (pathname === "/board") return;
+    prefetchRecordings();
+  }, [pathname]);
 
   useEffect(() => {
     if (document.getElementById("site-fonts")) return;
@@ -156,7 +174,15 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AudioProvider>{page}</AudioProvider>
+      <AudioProvider>
+        {page}
+        {pathname !== "/board" && (
+          <>
+            <PwaInstall />
+            <PwaUpdate />
+          </>
+        )}
+      </AudioProvider>
     </QueryClientProvider>
   );
 }

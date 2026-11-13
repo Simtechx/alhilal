@@ -5,6 +5,7 @@ import { loadLibrary, loadRecent } from "@/lib/recordings.functions";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
 
+/* 1. Jumuah */
 export function JumuahCard() {
   const [date, setDate] = useState<string>("");
   useEffect(() => setDate(nextFriday().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long" })), []);
@@ -13,7 +14,7 @@ export function JumuahCard() {
     <div className="relative overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-ink p-8 text-ink-foreground md:p-10">
       <img src="/nu/06_nuHilal.webp" alt="" aria-hidden loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-30" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink via-ink/82 to-ink/55" aria-hidden />
-      <div className="relative">
+      <div className="relative text-center md:text-left">
         <p className="eyebrow !text-champagne">This Friday</p>
         <h2 className="mt-3 text-5xl sm:text-6xl lg:text-7xl"><span className="italic text-champagne">Jumuah</span></h2>
         <p className="mt-2 min-h-6 text-ink-foreground/70">{date || "\u00a0"}</p>
@@ -23,7 +24,12 @@ export function JumuahCard() {
         </div>
         {confirmed.length > 0 ? (
           <dl className="mt-6 grid grid-cols-2 gap-4">
-            {confirmed.map((t) => <div key={t.label}><dt className="eyebrow">{t.label}</dt><dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd></div>)}
+            {confirmed.map((t) => (
+              <div key={t.label} className="text-center md:text-left">
+                <dt className="eyebrow">{t.label}</dt>
+                <dd className="tnum mt-1 font-serif text-2xl">{t.time}</dd>
+              </div>
+            ))}
           </dl>
         ) : (
           <p className="mt-6 text-sm text-ink-foreground/70">Friday times will be published once confirmed.</p>
@@ -34,6 +40,7 @@ export function JumuahCard() {
   );
 }
 
+/* 2. Recording cards + library cache */
 function downloadName(recording: Recording) {
   const leaf = decodeURIComponent(recording.url.split("/").pop()?.split("?")[0] ?? "");
   if (leaf.includes(".")) return leaf;
@@ -46,13 +53,15 @@ function RecordingCard({ recording }: { recording: Recording }) {
   const on = current?.id === recording.id && playing;
   const detail = [recording.category, recording.date, recording.duration].filter(Boolean).join(" · ");
   return (
-    <article className="flex min-w-0 items-center gap-4 rounded-2xl border border-transparent bg-surface px-4 py-3 shadow-soft transition hover:bg-surface-2">
+    <article className="flex min-w-0 items-start gap-3 rounded-2xl border-[0.4mm] border-champagne bg-[oklch(0.945_0.006_100)] px-3 py-3 shadow-soft transition hover:bg-surface sm:items-center sm:gap-4 sm:px-4">
       <button onClick={() => play(recording)} aria-label={on ? `Pause ${recording.title}` : `Play ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
         {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
       </button>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{recording.title}</p>
-        <p className="truncate text-sm text-muted-foreground">{recording.speaker}{detail ? ` · ${detail}` : ""}</p>
+        <p className="break-words text-sm font-medium leading-snug lg:truncate lg:text-base">{recording.title}</p>
+        <p className="mt-1 break-words text-xs leading-snug text-foreground/80 lg:hidden">{recording.speaker}</p>
+        {detail ? <p className="mt-0.5 break-words text-xs leading-snug text-muted-foreground lg:hidden">{detail}</p> : null}
+        <p className="hidden truncate text-sm text-muted-foreground lg:block">{recording.speaker}{detail ? ` · ${detail}` : ""}</p>
       </div>
       {lectureFileUrl(recording.url) && (
         <a href={`/download?file=${encodeURIComponent(recording.url)}`} download={downloadName(recording)} aria-label={`Download ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
@@ -101,6 +110,7 @@ function categoryRank(name: string) {
   return index === -1 ? CATEGORY_ORDER.length : index;
 }
 
+/* 3. Recording list / filters */
 export function RecordingList({ limit }: { limit?: number }) {
   const [records, setRecords] = useState<Recording[] | null>(libraryCache);
   const [failed, setFailed] = useState(false);
@@ -153,10 +163,10 @@ export function RecordingList({ limit }: { limit?: number }) {
         {years.map((item) => (
           <button key={item} type="button" onClick={() => chooseYear(item)} className={chip(selected === item)}>{item}</button>
         ))}
-        <button type="button" onClick={() => chooseYear("all")} className={chip(selected === "all")}>All</button>
+        <button type="button" onClick={() => chooseYear("all")} className={`${chip(selected === "all")} hidden lg:inline-block`}>All</button>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => chooseCategory("all")} className={chip(selectedCategory === "all")}>All categories</button>
+        <button type="button" onClick={() => chooseCategory("all")} className={`${chip(selectedCategory === "all")} hidden md:inline-block`}>All categories</button>
         {categories.map((item) => (
           <button key={item} type="button" onClick={() => chooseCategory(item)} className={chip(selectedCategory === item)}>{item}</button>
         ))}
@@ -185,6 +195,7 @@ export function RecordingList({ limit }: { limit?: number }) {
   );
 }
 
+/* 4. Notices */
 export function NoticeList() {
   const today = new Date().toISOString().slice(0, 10);
   const current = notices.filter((n) => !n.expires || n.expires >= today);
@@ -192,7 +203,7 @@ export function NoticeList() {
   return (
     <div className="grid gap-5 md:grid-cols-3">
       {current.slice(0, 3).map((n, i) => (
-        <article key={n.id} className={`rounded-3xl border-[0.5mm] border-champagne p-7 ${i === 0 ? "bg-primary text-primary-foreground shadow-soft" : i === 1 ? "bg-surface shadow-soft" : "bg-surface-3"}`}>
+        <article key={n.id} className={`rounded-3xl border-[0.5mm] border-champagne p-7 ${i === 0 ? "bg-primary text-primary-foreground shadow-soft" : i === 1 ? "bg-[oklch(0.945_0.006_100)] shadow-soft" : "bg-surface-3"}`}>
           <p className={`eyebrow ${i === 0 ? "!text-champagne" : ""}`}>{n.type} · {n.published}</p>
           <h3 className="mt-4 text-balance text-xl sm:text-2xl">{n.title}</h3>
           <p className="mt-3 text-sm opacity-80">{n.description}</p>
@@ -202,6 +213,7 @@ export function NoticeList() {
   );
 }
 
+/* 5. Quick access */
 export function QuickAccess() {
   const items = [
     { label: "Notice Board", icon: Megaphone, to: "/board" as const },
@@ -214,11 +226,29 @@ export function QuickAccess() {
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
       {items.map(({ label, icon: Icon, to, href, hash }, index) => {
-        const dark = index % 2 === 0;
-        const className = `group flex min-w-0 flex-col justify-between gap-8 p-5 transition sm:p-6 ${dark ? "bg-primary text-primary-foreground hover:bg-accent" : "bg-[oklch(0.915_0.017_85)] text-foreground hover:bg-[oklch(0.90_0.02_85)]"}`;
+        const desktopDark = index % 2 === 0;
+        // Phone 2-col: Gallery green, I'tikaaf cream. Wider grids keep the checkerboard.
+        const mobileDark = label === "Gallery" ? true : label === "I'tikaaf Application" ? false : desktopDark;
+        const tone =
+          mobileDark === desktopDark
+            ? desktopDark
+              ? "bg-primary text-primary-foreground hover:bg-accent"
+              : "bg-[oklch(0.915_0.017_85)] text-foreground hover:bg-[oklch(0.90_0.02_85)]"
+            : mobileDark
+              ? "bg-primary text-primary-foreground hover:bg-accent md:bg-[oklch(0.915_0.017_85)] md:text-foreground md:hover:bg-[oklch(0.90_0.02_85)]"
+              : "bg-[oklch(0.915_0.017_85)] text-foreground hover:bg-[oklch(0.90_0.02_85)] md:bg-primary md:text-primary-foreground md:hover:bg-accent";
+        const iconTone =
+          mobileDark === desktopDark
+            ? desktopDark
+              ? "text-champagne"
+              : "text-teal"
+            : mobileDark
+              ? "text-champagne md:text-teal"
+              : "text-teal md:text-champagne";
+        const className = `group flex min-w-0 flex-col justify-between gap-8 p-5 transition sm:p-6 ${tone}`;
         const body = (
           <>
-            <Icon size={20} className={dark ? "text-champagne" : "text-teal"} />
+            <Icon size={20} className={iconTone} />
             <p className="flex items-end justify-between gap-2 text-sm font-medium leading-snug sm:text-base">{label} <ArrowUpRight size={15} className="shrink-0 opacity-0 transition group-hover:opacity-100" /></p>
           </>
         );

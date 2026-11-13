@@ -1,8 +1,12 @@
 // Single source of truth for masjid content. Replace values only with data approved by the masjid.
+
+/* 1. Locale */
 export const TZ = "Africa/Johannesburg";
 
+/* 2. Types */
 export type Prayer = { name: string; azaan?: string; jamaat: string };
 
+/* 3. Salaah timetable */
 export const timetable = {
   // Published on alhilal.co.za and the masjid notice board on 13 November 2026.
   verified: true,
@@ -29,16 +33,24 @@ export const timetable = {
   ],
 };
 
+/* 4. Friday / Jumuah */
 /** Fixed until Jumuah times come from a live update. Applies in Durban local time. */
 export const fridayKhutbah = { replaces: "Zuhr", name: "Khutbah", azaan: "12:10", jamaat: "12:45" };
+
+const timeToMin = (t: string) => {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return h * 60 + m;
+};
 
 export function isFriday(date = new Date()) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(date) === "Fri";
 }
 
-/** Salaah list for a Durban day. Friday swaps Zuhr for the Khutbah. */
+/** Salaah list for a Durban day. Friday shows Khutbah in place of Zuhr until Asr, then Zuhr again. */
 export function prayersFor(date = new Date()): Prayer[] {
   if (!isFriday(date)) return timetable.prayers;
+  const asr = timetable.prayers.find((prayer) => prayer.name === "Asr");
+  if (asr && durbanNow(date) >= timeToMin(asr.jamaat)) return timetable.prayers;
   return timetable.prayers.map((prayer) =>
     prayer.name === fridayKhutbah.replaces ? { name: fridayKhutbah.name, azaan: fridayKhutbah.azaan, jamaat: fridayKhutbah.jamaat } : prayer,
   );
@@ -55,6 +67,7 @@ export const jumuah = {
   ],
 };
 
+/* 5. Audio downloads */
 /** Only lecture files hosted for this masjid may be downloaded through the site. */
 export function lectureFileUrl(value: string): string | null {
   let url: URL;
@@ -80,6 +93,7 @@ export type Recording = {
   year?: string;
 };
 
+/* 6. Notices, story, contact */
 export type Notice = { id: string; title: string; type: string; description: string; published: string; expires?: string };
 export const notices: Notice[] = [
   {
@@ -115,9 +129,11 @@ export const contact = {
   youtube: "https://www.youtube.com/c/MusjidAlHilalDurbanSA",
 };
 
+/* 7. Links and live streams */
 export const links = {
   archive: "https://ihilal.co.za/",
   live: "https://mixlr.com/ihilal",
+  liveMixlrUser: "ihilal",
   liveEmbed: "https://mixlr.com/users/4215790/embed",
   liveMasjid: "https://www.livemasjid.com/ihilal",
   liveMasjidStatus: "https://www.livemasjid.com/api/status-json.xsl",
@@ -136,6 +152,7 @@ export const links = {
 /** Year index on the masjid site. Category pages there point at the live playlists. */
 export const recordingCatalogue = "https://alhilal.co.za/sound.html";
 
+/* 8. Media */
 /** Five hero frames chosen for a clear building, a different angle, and a crop that still reads at 4:3. */
 export const heroSlides = [
   { src: "/nu/01_nuHilal.webp", alt: "Masjid Al Hilal from the courtyard in Overport", position: "object-center" },
@@ -151,6 +168,7 @@ export const gallery = galleryNumbers.map((n) => ({
   alt: `Masjid Al Hilal, photo ${n}`,
 }));
 
+/* 9. Time helpers */
 /** Minutes since midnight in Durban. */
 export function durbanNow(date = new Date()) {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(date);
@@ -158,15 +176,13 @@ export function durbanNow(date = new Date()) {
   return (g("hour") % 24) * 60 + g("minute") + g("second") / 60;
 }
 
-const toMin = (t: string) => { const [h = 0, m = 0] = t.split(":").map(Number); return h * 60 + m; };
-
 /** Next jamaat, rolling to tomorrow's Fajr after Esha. */
 export function nextJamaat(prayers: Prayer[], nowMin: number) {
   for (let i = 0; i < prayers.length; i++) {
-    const t = toMin(prayers[i]!.jamaat);
+    const t = timeToMin(prayers[i]!.jamaat);
     if (t > nowMin) return { index: i, prayer: prayers[i]!, minutesLeft: t - nowMin };
   }
-  return { index: 0, prayer: prayers[0]!, minutesLeft: 1440 - nowMin + toMin(prayers[0]!.jamaat) };
+  return { index: 0, prayer: prayers[0]!, minutesLeft: 1440 - nowMin + timeToMin(prayers[0]!.jamaat) };
 }
 
 /** Upcoming Friday (today if Friday) as a Durban date. */

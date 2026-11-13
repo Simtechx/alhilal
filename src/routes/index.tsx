@@ -3,10 +3,12 @@ import { ArrowRight, Radio } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
+import { MixlrEmbed } from "@/components/mixlr-player";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
 import { heroSlides, links, story } from "@/lib/masjid-data";
 
+/* 1. Route */
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/* 2. Section helpers */
 function Section({ eyebrow, title, accent, children, action }: { eyebrow: string; title: string; accent?: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
     <section className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
@@ -59,10 +62,11 @@ function WhenNear({ children }: { children: ReactNode }) {
   return <div ref={ref} className="min-h-44">{show ? children : null}</div>;
 }
 
+/* 3. Home composition */
 function Index() {
   return (
     <>
-      {/* Hero */}
+      {/* 3a. Hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-16">
         <div>
           <p className="eyebrow">Overport · Durban</p>
@@ -70,9 +74,9 @@ function Index() {
             A Place of Inspiration.<br /><span className="accent-italic">A Centre of Guidance.</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">Serving the community since 2004.</p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/live" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground transition hover:bg-accent sm:px-7"><Radio size={17} /> Listen Live</Link>
-            <Link to="/audio" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-primary/25 px-6 py-3.5 font-semibold text-primary transition hover:bg-secondary sm:px-7">Explore Recordings <ArrowRight size={16} /></Link>
+          <div className="mt-9 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+            <Link to="/live" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:min-h-12 sm:gap-2 sm:px-7 sm:py-3.5 sm:text-base"><Radio size={16} className="shrink-0" /> Listen Live</Link>
+            <Link to="/audio" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-primary/25 px-3 py-3 text-sm font-semibold text-primary transition hover:bg-secondary sm:min-h-12 sm:gap-2 sm:px-7 sm:py-3.5 sm:text-base"><span className="sm:hidden">Recordings</span><span className="hidden sm:inline">Explore Recordings</span> <ArrowRight size={15} className="shrink-0" /></Link>
           </div>
         </div>
         <div className="relative">
@@ -87,7 +91,7 @@ function Index() {
 
       <section className="mx-auto grid max-w-7xl gap-6 px-5 md:px-8 lg:grid-cols-[2fr_3fr]">
         <JumuahCard />
-        <div className="rounded-[2rem] border border-border bg-[oklch(0.945_0.006_100)] p-8 md:p-10">
+        <div className="rounded-[2rem] border border-border bg-[oklch(0.86_0.012_85)] p-8 md:p-10">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div><p className="eyebrow">Audio</p><h2 className="mt-2 text-3xl">Latest <span className="accent-italic">Recordings</span></h2></div>
             <Link to="/audio" className="text-sm font-semibold text-primary hover:underline">View all →</Link>
@@ -101,25 +105,25 @@ function Index() {
       </Section>
 
       {/* Live */}
-      <section className="mx-3 rounded-[2.5rem] border-[0.5mm] border-champagne bg-primary text-primary-foreground md:mx-8">
-        <div className="mx-auto max-w-6xl px-6 py-16 md:px-10 md:py-24">
+      <section className="mx-3 overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-primary text-primary-foreground sm:rounded-[2.5rem] md:mx-8">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-24">
           <div>
             <p className="eyebrow !text-champagne">Live Audio</p>
             <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Listen from <span className="italic text-champagne">wherever you are.</span></h2>
             <p className="mt-5 max-w-xl opacity-75">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</p>
           </div>
-          <div className="mt-10 grid gap-6 lg:grid-cols-2">
-            <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
+          <div className="mt-8 grid min-w-0 gap-5 sm:mt-10 sm:gap-6 lg:grid-cols-2">
+            <div className="glass-dark flex h-full min-w-0 flex-col overflow-hidden rounded-3xl p-4 sm:p-7">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
               <WhenNear>
-                <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" loading="lazy" allow="autoplay" />
+                <MixlrEmbed lazy />
               </WhenNear>
-              <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
+              <p className="mt-4 text-sm leading-relaxed opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
             </div>
-            <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
+            <div className="glass-dark flex h-full min-w-0 flex-col overflow-hidden rounded-3xl p-4 sm:p-7">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
               <WhenNear><LiveMasjidPlayer /></WhenNear>
-              <p className="mt-4 text-sm opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>
+              <p className="mt-4 text-sm leading-relaxed opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>
             </div>
           </div>
         </div>

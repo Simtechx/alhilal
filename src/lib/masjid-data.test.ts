@@ -26,14 +26,22 @@ describe("next friday", () => {
   it("is always a Friday", () => expect(nextFriday(new Date("2026-11-12T10:00:00Z")).getDay()).toBe(5));
 });
 describe("friday khutbah", () => {
-  const friday = new Date("2026-11-13T10:00:00Z");
+  const fridayMorning = new Date("2026-11-13T10:00:00Z"); // 12:00 SAST
+  const fridayAtAsr = new Date("2026-11-13T15:30:00Z"); // 17:30 SAST
   const thursday = new Date("2026-11-12T10:00:00Z");
-  it("is Friday in Durban", () => expect(isFriday(friday)).toBe(true));
-  it("replaces Zuhr with Khutbah at 12:45 on Friday only", () => {
-    expect(prayersFor(friday).find((p) => p.name === "Khutbah")?.jamaat).toBe("12:45");
-    expect(prayersFor(friday).find((p) => p.name === "Khutbah")?.azaan).toBe("12:10");
+  it("is Friday in Durban", () => expect(isFriday(fridayMorning)).toBe(true));
+  it("replaces Zuhr with Khutbah before Asr on Friday", () => {
+    expect(prayersFor(fridayMorning).find((p) => p.name === "Khutbah")?.jamaat).toBe("12:45");
+    expect(prayersFor(fridayMorning).find((p) => p.name === "Khutbah")?.azaan).toBe("12:10");
+    expect(prayersFor(fridayMorning).some((p) => p.name === "Zuhr")).toBe(false);
+  });
+  it("switches the Khutbah block back to Zuhr from Asr on Friday", () => {
+    expect(prayersFor(fridayAtAsr).find((p) => p.name === "Zuhr")?.jamaat).toBe("12:30");
+    expect(prayersFor(fridayAtAsr).find((p) => p.name === "Zuhr")?.azaan).toBe("12:15");
+    expect(prayersFor(fridayAtAsr).some((p) => p.name === "Khutbah")).toBe(false);
+  });
+  it("keeps Zuhr on other days", () => {
     expect(prayersFor(thursday).find((p) => p.name === "Zuhr")?.azaan).toBe("12:15");
-    expect(prayersFor(friday).some((p) => p.name === "Zuhr")).toBe(false);
     expect(prayersFor(thursday).find((p) => p.name === "Zuhr")?.jamaat).toBe("12:30");
   });
 });

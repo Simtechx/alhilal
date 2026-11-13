@@ -1,9 +1,10 @@
+/* 1. Tailwind sources (app code only — no unused UI kit scan) */
 @import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css";
+@source "../src/components";
+@source "../src/routes";
+@source "../src/lib";
 
-@custom-variant dark (&:is(.dark *));
-
+/* 2. Theme tokens */
 @theme inline {
   --font-serif: "Fraunces", Georgia, serif;
   --font-sans: "Manrope", system-ui, sans-serif;
@@ -44,6 +45,7 @@
   --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent), 0 16px 36px -24px color-mix(in oklab, var(--foreground) 32%, transparent);
 }
 
+/* 3. Palette */
 :root {
   --radius: 1rem;
   --background: oklch(0.97 0.007 85);      /* warm ivory #F7F5F0 */
@@ -78,6 +80,7 @@
   --ink-foreground: oklch(0.95 0.008 85);
 }
 
+/* 4. Base + watermark */
 @layer base {
   * { border-color: var(--color-border); }
   html { background-color: var(--color-background); }
@@ -107,6 +110,7 @@
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
 }
 
+/* 5. Utilities + motion */
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.72rem;
@@ -142,10 +146,12 @@
   0%, 100% { transform: scaleY(0.35); }
   50% { transform: scaleY(1); }
 }
+@keyframes pwa-glide { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
 @keyframes board-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@utility pwa-glide { animation: pwa-glide 1.05s ease-in-out infinite; }
 @utility board-ticker {
   animation: board-ticker 48s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .board-ticker, .page-in { animation: none; }
+  .board-ticker, .page-in, .pwa-glide { animation: none; }
 }

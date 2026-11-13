@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Pause, Play, Radio } from "lucide-react";
+import { liveBars } from "@/lib/live-bars";
 import { links } from "@/lib/masjid-data";
 
+/* 1. Types + stream helpers */
 type StreamSource = { src: string; type: string };
 
 type IceSource = {
@@ -11,7 +13,6 @@ type IceSource = {
 };
 
 const directStreams: StreamSource[] = links.liveMasjidStreams.map((stream) => ({ ...stream }));
-const bars = [10, 18, 14, 22, 12, 26, 16, 20, 11, 24, 15, 19, 13, 28, 17, 12, 22, 14, 18, 11, 24, 16, 20, 13];
 
 /** Same mount matching as the LiveMasjid page: basename, extension stripped. */
 function mountName(listenurl: string): string {
@@ -52,6 +53,7 @@ function sourcesForMount(data: unknown): StreamSource[] {
   return found;
 }
 
+/* 2. Player */
 export function LiveMasjidPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [sources, setSources] = useState<StreamSource[]>(directStreams);
@@ -102,13 +104,13 @@ export function LiveMasjidPlayer() {
   const status = failed ? "Unavailable" : live ? "On air" : "Off-air";
 
   return (
-    <div className="flex h-44 flex-col overflow-hidden rounded-2xl bg-white text-neutral-900">
-      <div className="flex min-h-0 flex-1 items-center gap-4 px-4">
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-neutral-200 bg-primary text-primary-foreground">
-          <Radio size={22} />
+    <div className="relative flex h-[11.5rem] min-w-0 flex-col overflow-hidden rounded-2xl bg-white text-neutral-900 sm:h-48">
+      <div className="flex min-h-0 min-w-0 flex-1 items-center gap-3 px-3 sm:gap-4 sm:px-4">
+        <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-neutral-200 bg-primary text-primary-foreground sm:h-16 sm:w-16">
+          <Radio size={20} />
         </div>
-        <div className="min-w-0 flex-1 text-center">
-          <p className="text-lg font-semibold tracking-wide">IHILAL</p>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-semibold tracking-wide sm:text-lg">IHILAL</p>
           <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-neutral-500">LiveMasjid</p>
           <p className="mt-1.5">
             <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.62rem] font-semibold uppercase tracking-[0.14em] text-white ${live ? "bg-[oklch(0.45_0.11_160)]" : "bg-neutral-400"}`}>
@@ -120,15 +122,14 @@ export function LiveMasjidPlayer() {
             </span>
           </p>
         </div>
-        <div className="hidden w-16 shrink-0 sm:block" aria-hidden />
       </div>
-      <div className="flex h-12 items-center gap-3 bg-neutral-200 px-4">
+      <div className="flex h-12 min-w-0 items-center gap-2 bg-neutral-200 px-3 sm:gap-3 sm:px-4">
         <button type="button" onClick={toggle} aria-label={playing ? "Pause LiveMasjid" : "Play LiveMasjid"} className="grid h-8 w-8 shrink-0 place-items-center text-neutral-800">
           {playing ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
         </button>
-        <div className="flex h-7 flex-1 items-end gap-0.5" aria-hidden>
-          {bars.map((height, index) => (
-            <span key={index} className={`w-1 origin-bottom rounded-sm ${playing ? "bg-[oklch(0.45_0.11_160)] motion-safe:animate-[equalize_1s_ease-in-out_infinite]" : "bg-neutral-400"}`} style={{ height, animationDelay: playing ? `${(index % 7) * 90}ms` : undefined }} />
+        <div className="flex h-7 min-w-0 flex-1 items-end justify-center gap-0.5 overflow-hidden" aria-hidden>
+          {liveBars.map((height, index) => (
+            <span key={index} className={`w-1 shrink-0 origin-bottom rounded-sm ${index >= 14 ? "hidden sm:block" : ""} ${playing ? "bg-[oklch(0.45_0.11_160)] motion-safe:animate-[equalize_1s_ease-in-out_infinite]" : "bg-neutral-400"}`} style={{ height, animationDelay: playing ? `${(index % 7) * 90}ms` : undefined }} />
           ))}
         </div>
         <a href={links.liveMasjid} target="_blank" rel="noreferrer" aria-label="Open LiveMasjid" className="grid h-8 w-8 shrink-0 place-items-center text-neutral-700">
