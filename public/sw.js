@@ -1,5 +1,5 @@
 /* Al Hilal shell. Lecture files and the download route stay on the network. */
-const CACHE = "alhilal-shell-v5";
+const CACHE = "alhilal-shell-v6";
 const PRECACHE = [
   "/",
   "/offline.html",
