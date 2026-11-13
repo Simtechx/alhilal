@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ExternalLink, Pause, Play, Radio } from "lucide-react";
 import { links } from "@/lib/masjid-data";
 
 type StreamSource = { src: string; type: string };
@@ -10,6 +11,7 @@ type IceSource = {
 };
 
 const directStreams: StreamSource[] = links.liveMasjidStreams.map((stream) => ({ ...stream }));
+const bars = [10, 18, 14, 22, 12, 26, 16, 20, 11, 24, 15, 19, 13, 28, 17, 12, 22, 14, 18, 11, 24, 16, 20, 13];
 
 /** Same mount matching as the LiveMasjid page: basename, extension stripped. */
 function mountName(listenurl: string): string {
@@ -51,7 +53,11 @@ function sourcesForMount(data: unknown): StreamSource[] {
 }
 
 export function LiveMasjidPlayer() {
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [sources, setSources] = useState<StreamSource[]>(directStreams);
+  const [onAir, setOnAir] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +67,9 @@ export function LiveMasjidPlayer() {
         const response = await fetch(links.liveMasjidStatus);
         if (!response.ok) return;
         const next = sourcesForMount(await response.json());
-        if (cancelled || next.length === 0) return;
+        if (cancelled) return;
+        setOnAir(next.length > 0);
+        if (next.length === 0) return;
         setSources((current) => {
           const same = current.length === next.length && current.every((item, index) => item.src === next[index]?.src && item.type === next[index]?.type);
           return same ? current : next;
@@ -79,9 +87,57 @@ export function LiveMasjidPlayer() {
     };
   }, []);
 
+  function toggle() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      setFailed(false);
+      void audio.play().catch(() => setFailed(true));
+    } else {
+      audio.pause();
+    }
+  }
+
+  const status = failed ? "Unavailable" : onAir || playing ? "On air" : "Off-air";
+
   return (
-    <div className="rounded-2xl bg-white px-3 py-3">
-      <audio key={sources.map((source) => source.src).join("|")} controls preload="none" className="block w-full">
+    <div className="flex h-44 flex-col overflow-hidden rounded-2xl bg-white text-neutral-900">
+      <div className="flex min-h-0 flex-1 items-center gap-4 px-4">
+        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border border-neutral-200 bg-primary text-primary-foreground">
+          <Radio size={22} />
+        </div>
+        <div className="min-w-0 flex-1 text-center">
+          <p className="text-lg font-semibold tracking-wide">IHILAL</p>
+          <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-neutral-500">LiveMasjid</p>
+          <p className="mt-1 text-xs text-neutral-500">{status}</p>
+        </div>
+        <div className="hidden w-16 shrink-0 sm:block" aria-hidden />
+      </div>
+      <div className="flex h-12 items-center gap-3 bg-neutral-200 px-4">
+        <button type="button" onClick={toggle} aria-label={playing ? "Pause LiveMasjid" : "Play LiveMasjid"} className="grid h-8 w-8 shrink-0 place-items-center text-neutral-800">
+          {playing ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
+        </button>
+        <div className="flex h-7 flex-1 items-end gap-0.5" aria-hidden>
+          {bars.map((height, index) => (
+            <span key={index} className={`w-1 rounded-sm ${playing ? "bg-neutral-700" : "bg-neutral-400"}`} style={{ height }} />
+          ))}
+        </div>
+        <a href={links.liveMasjid} target="_blank" rel="noreferrer" aria-label="Open LiveMasjid" className="grid h-8 w-8 shrink-0 place-items-center text-neutral-700">
+          <ExternalLink size={16} />
+        </a>
+      </div>
+      <audio
+        key={sources.map((source) => source.src).join("|")}
+        ref={audioRef}
+        preload="none"
+        className="hidden"
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onError={() => {
+          setPlaying(false);
+          setFailed(true);
+        }}
+      >
         {sources.map((source) => (
           <source key={source.src} src={source.src} type={source.type} />
         ))}

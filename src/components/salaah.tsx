@@ -13,7 +13,7 @@ export function NextJamaatPill() {
   if (now === null) return null;
   const n = nextJamaat(prayersFor(), now);
   return (
-    <div className="glass rounded-2xl px-5 py-4 shadow-xl" style={{ border: "0.5mm solid var(--beige-dark)" }}>
+    <div className="glass rounded-2xl px-5 py-4 shadow-xl" style={{ border: "0.5mm solid var(--champagne)" }}>
       <p className="eyebrow !text-[0.62rem]">Next Jamaat</p>
       <p className="mt-1 font-serif text-2xl text-primary">{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></p>
       {timetable.verified ? (

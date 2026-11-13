@@ -79,19 +79,19 @@ function Index() {
 
       {/* Live */}
       <section className="mx-3 rounded-[2.5rem] bg-primary text-primary-foreground md:mx-8">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:px-10 md:py-24 lg:grid-cols-2">
+        <div className="mx-auto max-w-6xl px-6 py-16 md:px-10 md:py-24">
           <div>
             <p className="eyebrow !text-champagne">Live Audio</p>
             <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Listen from <span className="italic text-champagne">wherever you are.</span></h2>
-            <p className="mt-5 max-w-md opacity-75">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</p>
+            <p className="mt-5 max-w-xl opacity-75">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</p>
           </div>
-          <div className="space-y-6">
-            <div className="glass-dark rounded-3xl p-7">
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
               <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
               <p className="mt-4 text-sm opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
             </div>
-            <div className="glass-dark rounded-3xl p-7">
+            <div className="glass-dark flex h-full flex-col rounded-3xl p-7">
               <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
               <LiveMasjidPlayer />
               <p className="mt-4 text-sm opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>

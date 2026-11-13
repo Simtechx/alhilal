@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, FileText, Image, MapPin, Megaphone } from "lucide-react";
 import { Headphones, Pause, Play } from "lucide-react";
-import { jumuah, links, nextFriday, notices, recordingLinks, recordings } from "@/lib/masjid-data";
+import { jumuah, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
+import { loadLibrary } from "@/lib/recordings.functions";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
 
@@ -30,37 +31,74 @@ export function JumuahCard() {
   );
 }
 
-export function RecordingList({ limit }: { limit?: number }) {
+function RecordingCard({ recording }: { recording: Recording }) {
   const { current, playing, play } = useAudio();
-  const list = limit ? recordings.slice(0, limit) : recordings;
-  if (list.length === 0) {
+  const on = current?.id === recording.id && playing;
+  const detail = [recording.category, recording.date, recording.duration].filter(Boolean).join(" · ");
+  return (
+    <article className="flex items-center gap-4 rounded-2xl border border-border bg-background px-4 py-3">
+      <button onClick={() => play(recording)} aria-label={on ? `Pause ${recording.title}` : `Play ${recording.title}`} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
+        {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="truncate font-medium">{recording.title}</p>
+        <p className="truncate text-sm text-muted-foreground">{recording.speaker}{detail ? ` · ${detail}` : ""}</p>
+      </div>
+    </article>
+  );
+}
+
+export function RecordingList({ limit }: { limit?: number }) {
+  const [records, setRecords] = useState<Recording[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [year, setYear] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadLibrary()
+      .then((next) => { if (!cancelled) setRecords(next); })
+      .catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; };
+  }, []);
+
+  if (failed) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">The recording library could not be loaded. Try again in a moment.</p>;
+  if (!records) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">Loading recordings…</p>;
+  if (records.length === 0) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">No recordings are published in the library right now.</p>;
+
+  if (limit) {
     return (
-      <div className="flex flex-col items-start gap-5 rounded-2xl border border-dashed border-border p-8">
-        <Headphones className="text-teal" />
-        <p className="text-muted-foreground">Bayaans and programmes are kept in the masjid recording library.</p>
-        <div className="flex flex-wrap gap-2">
-          {recordingLinks.map((item) => (
-            <a key={item.label} href={item.url} target="_blank" rel="noreferrer" className="rounded-full border border-primary/25 px-4 py-2 text-sm font-semibold text-primary hover:bg-secondary">{item.label}</a>
-          ))}
-        </div>
+      <div className="grid gap-3">
+        {records.slice(0, limit).map((recording) => <RecordingCard key={recording.id} recording={recording} />)}
       </div>
     );
   }
+
+  const years = [...new Set(records.map((recording) => recording.year).filter((value): value is string => Boolean(value)))];
+  const selected = year ?? years[0] ?? "all";
+  const shown = selected === "all" ? records : records.filter((recording) => recording.year === selected);
+  const categories = [...new Set(shown.map((recording) => recording.category ?? "Recordings"))];
+
   return (
-    <ul className="divide-y divide-border">
-      {list.map((r) => {
-        const on = current?.id === r.id && playing;
-        return (
-          <li key={r.id} className="flex items-center gap-4 py-4">
-            <button onClick={() => play(r)} aria-label={on ? "Pause" : "Play"} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-primary/25 text-primary hover:bg-primary hover:text-primary-foreground">
-              {on ? <Pause size={16} /> : <Play size={16} className="ml-0.5" />}
-            </button>
-            <div className="min-w-0 flex-1"><p className="truncate font-medium">{r.title}</p><p className="text-sm text-muted-foreground">{r.speaker} · {r.date}</p></div>
-            {r.duration && <span className="tnum text-sm text-muted-foreground">{r.duration}</span>}
-          </li>
-        );
-      })}
-    </ul>
+    <div>
+      <div className="mb-6 flex flex-wrap gap-2">
+        {years.map((item) => (
+          <button key={item} type="button" onClick={() => setYear(item)} className={`rounded-full border px-4 py-2 text-sm font-semibold ${selected === item ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`}>{item}</button>
+        ))}
+        <button type="button" onClick={() => setYear("all")} className={`rounded-full border px-4 py-2 text-sm font-semibold ${selected === "all" ? "border-primary bg-primary text-primary-foreground" : "border-primary/25 text-primary hover:bg-secondary"}`}>All</button>
+      </div>
+      <div className="space-y-8">
+        {categories.map((category) => (
+          <section key={category}>
+            <h2 className="font-serif text-2xl">{category}</h2>
+            <div className="mt-3 grid gap-3">
+              {shown.filter((recording) => (recording.category ?? "Recordings") === category).map((recording) => (
+                <RecordingCard key={recording.id} recording={recording} />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -88,6 +126,7 @@ export function QuickAccess() {
     { label: "I'tikaaf Application", icon: FileText, href: links.itikaafForm },
     { label: "Gallery", icon: Image, to: "/about" as const, hash: "gallery" },
     { label: "Contact & Directions", icon: MapPin, to: "/contact" as const },
+    { label: "Audio Library", icon: Headphones, to: "/audio" as const },
   ];
   return (
     <div className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-border bg-border md:grid-cols-3 xl:grid-cols-6">
@@ -103,10 +142,6 @@ export function QuickAccess() {
         if (hash && to) return <Link key={label} to={to} hash={hash} className={className}>{body}</Link>;
         return <Link key={label} to={to!} className={className}>{body}</Link>;
       })}
-      <a href={links.archive} target="_blank" rel="noreferrer" className="group flex min-w-0 flex-col justify-between gap-8 bg-card p-5 transition hover:bg-secondary sm:p-6">
-        <Headphones size={20} className="text-teal" />
-        <p className="flex items-end justify-between gap-2 text-sm font-medium leading-snug sm:text-base">Audio Archive <ArrowUpRight size={15} className="shrink-0" /></p>
-      </a>
     </div>
   );
 }

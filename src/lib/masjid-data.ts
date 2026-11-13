@@ -55,9 +55,16 @@ export const jumuah = {
   ],
 };
 
-export type Recording = { id: string; title: string; speaker: string; date: string; duration?: string; url: string };
-// Add verified recordings with real media URLs here.
-export const recordings: Recording[] = [];
+export type Recording = {
+  id: string;
+  title: string;
+  speaker: string;
+  date: string;
+  duration?: string;
+  url: string;
+  category?: string;
+  year?: string;
+};
 
 export type Notice = { id: string; title: string; type: string; description: string; published: string; expires?: string };
 export const notices: Notice[] = [
@@ -112,12 +119,8 @@ export const links = {
   itikaafForm: "https://alhilal.co.za/Itikaaf%20Form%202026_v1.pdf",
 };
 
-export const recordingLinks = [
-  { label: "2025", url: "https://alhilal.co.za/2025.html" },
-  { label: "2024", url: "https://alhilal.co.za/2024.html" },
-  { label: "2023", url: "https://alhilal.co.za/2023.html" },
-  { label: "Full archive", url: "https://ihilal.co.za/" },
-];
+/** Year index on the masjid site. Category pages there point at the live playlists. */
+export const recordingCatalogue = "https://alhilal.co.za/sound.html";
 
 /** Five hero frames chosen for a clear building, a different angle, and a crop that still reads at 4:3. */
 export const heroSlides = [

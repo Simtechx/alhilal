@@ -21,16 +21,16 @@ function LivePage() {
   return (
     <SiteShell>
       <PageHeader eyebrow="Live Audio" title="Listen from" accent="wherever you are.">Salaah, Bayaans and programmes broadcast live from Masjid Al Hilal.</PageHeader>
-      <div className="mx-auto max-w-3xl px-5 md:px-8">
-        <div className="space-y-6">
-          <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
+      <div className="mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="flex h-full flex-col rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
-            <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-48 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
+            <iframe src={links.liveEmbed} title="Masjid Al Hilal on Mixlr" className="h-44 w-full rounded-2xl border-0 bg-white" allow="autoplay" />
             <p className="mt-5 text-sm opacity-75">
               The stream plays here from Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a>
             </p>
           </div>
-          <div className="rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
+          <div className="flex h-full flex-col rounded-[2rem] bg-primary p-6 text-primary-foreground md:p-10">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
             <LiveMasjidPlayer />
             <p className="mt-5 text-sm opacity-75">
