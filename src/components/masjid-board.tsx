@@ -79,10 +79,10 @@ export function MasjidBoard() {
           return (
             <section key={prayer.name} className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${active && !jumuahTone ? "bg-primary text-primary-foreground" : jumuahTone ? stoneGreen : grey ? "bg-[oklch(0.945_0.006_100)]" : "bg-surface-2"}`}>
               <div className="flex flex-wrap items-center justify-center gap-1">
-                <p className={`eyebrow ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
+                <p className={`eyebrow lg:text-2xl lg:tracking-[0.14em] ${active && !jumuahTone ? "!text-champagne" : ""}`}>{tileLabel[prayer.name] ?? prayer.name}</p>
                 {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
               </div>
-              <p className={`tnum mt-4 font-serif text-3xl sm:text-5xl ${grey || jumuahTone ? "lg:text-8xl xl:text-9xl" : "lg:text-7xl"}`}>{prayer.jamaat}</p>
+              <p className="tnum mt-4 font-serif text-3xl sm:text-5xl lg:text-7xl">{prayer.jamaat}</p>
             </section>
           );
         })}
