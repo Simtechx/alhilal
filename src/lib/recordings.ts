@@ -34,7 +34,9 @@ export function categoryPages(html: string, year: string): { href: string; title
 export function playlistUrls(html: string): string[] {
   const urls = new Set<string>();
   for (const match of html.matchAll(/<iframe[^>]*\ssrc="([^"]*soundupload\.co\.za\/alhilal\/[^"]+)"/gi)) {
-    if (match[1]) urls.add(decode(match[1]));
+    if (!match[1]) continue;
+    const url = decode(match[1]).replace(/\/?$/, "/");
+    urls.add(url);
   }
   return [...urls];
 }
@@ -94,7 +96,7 @@ function decode(value: string): string {
 
 async function readPage(url: string): Promise<string | null> {
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(12_000) });
+    const response = await fetch(url, { signal: AbortSignal.timeout(12_000), cache: "no-store" });
     if (!response.ok) return null;
     return await response.text();
   } catch {
@@ -107,10 +109,15 @@ type LibraryCache = { at: number; recordings: Recording[]; complete: boolean };
 let cache: LibraryCache | null = null;
 let libraryTask: Promise<Recording[]> | null = null;
 let recentTask: Promise<Recording[]> | null = null;
-const FRESH_FOR = 10 * 60 * 1000;
+/** Keep short so new lectures on soundupload appear quickly. */
+const FRESH_FOR = 2 * 60 * 1000;
 
 function fresh(entry: LibraryCache | null): entry is LibraryCache {
   return entry !== null && Date.now() - entry.at < FRESH_FOR && entry.recordings.length > 0;
+}
+
+function newestStamp(recordings: Recording[]): number {
+  return recordings.reduce((max, recording) => Math.max(max, parseTitleDate(recording.date)), 0);
 }
 
 function remember(recordings: Recording[], complete: boolean): Recording[] {
@@ -123,9 +130,21 @@ function remember(recordings: Recording[], complete: boolean): Recording[] {
   }
   const sorted = sortRecordings(unique);
   if (sorted.length === 0) return cache?.recordings ?? [];
-  if (cache?.complete && fresh(cache)) return cache.recordings;
-  cache = { at: Date.now(), recordings: sorted, complete };
-  return sorted;
+
+  const previous = cache;
+  const richer = !previous || sorted.length >= previous.recordings.length;
+  const newer = !previous || newestStamp(sorted) >= newestStamp(previous.recordings);
+  if (previous?.complete && !complete && richer && newer && fresh(previous)) {
+    // Keep the full library while a recent-year refresh is in flight, but still merge any newer URLs.
+    const merged = new Map(previous.recordings.map((item) => [item.url, item]));
+    for (const item of sorted) merged.set(item.url, item);
+    const next = sortRecordings([...merged.values()]);
+    cache = { at: Date.now(), recordings: next, complete: true };
+    return next;
+  }
+
+  cache = { at: Date.now(), recordings: sorted, complete: complete || Boolean(previous?.complete && richer) };
+  return cache.recordings;
 }
 
 async function loadYear(file: string): Promise<Recording[]> {
@@ -143,14 +162,19 @@ async function loadYear(file: string): Promise<Recording[]> {
   return groups.flat();
 }
 
+function refreshRecent(): Promise<Recording[]> {
+  recentTask ??= loadRecentYear().finally(() => { recentTask = null; });
+  return recentTask;
+}
+
 /** Newest year only, so the home list can paint before the older years finish. */
 export function fetchRecent(): Promise<Recording[]> {
   if (fresh(cache)) {
+    void refreshRecent();
     if (!cache.complete) void fetchLibrary();
     return Promise.resolve(cache.recordings);
   }
-  recentTask ??= loadRecentYear().finally(() => { recentTask = null; });
-  return recentTask;
+  return refreshRecent();
 }
 
 async function loadRecentYear(): Promise<Recording[]> {
@@ -166,7 +190,14 @@ async function loadRecentYear(): Promise<Recording[]> {
 
 /** Read the masjid year pages and the playlists they embed. Cached briefly so a new upload shows up on the next refresh. */
 export function fetchLibrary(): Promise<Recording[]> {
-  if (fresh(cache) && cache.complete) return Promise.resolve(cache.recordings);
+  if (fresh(cache) && cache.complete) {
+    void refreshLibrary();
+    return Promise.resolve(cache.recordings);
+  }
+  return refreshLibrary();
+}
+
+function refreshLibrary(): Promise<Recording[]> {
   libraryTask ??= loadAllYears().finally(() => { libraryTask = null; });
   return libraryTask;
 }

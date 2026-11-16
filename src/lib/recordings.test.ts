@@ -15,6 +15,11 @@ describe("recording catalogue", () => {
   it("reads year pages newest first", () => expect(yearPages(index)).toEqual(["2026.html", "2025.html", "2024.html"]));
   it("reads category buttons for that year", () => expect(categoryPages(year, "2025")).toEqual([{ href: "2025jumuah.html", title: "Jumuah" }]));
   it("reads the soundupload playlist frame", () => expect(playlistUrls(category)).toEqual(["https://soundupload.co.za/alhilal/jumuah-2025/"]));
+  it("normalizes playlist urls without a trailing slash", () => {
+    expect(playlistUrls(`<iframe src="https://soundupload.co.za/alhilal/ramadaan-2026"></iframe>`)).toEqual([
+      "https://soundupload.co.za/alhilal/ramadaan-2026/",
+    ]);
+  });
   it("turns a playlist track into a playable recording", () => {
     const track = tracksFromPlaylist(playlist)[0];
     expect(track).toBeDefined();

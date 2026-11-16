@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Download, FileText, Headphones, Image, MapPin, Megaphone, Pause, Play } from "lucide-react";
 import { jumuah, lectureFileUrl, links, nextFriday, notices, type Recording } from "@/lib/masjid-data";
 import { loadLibrary, loadRecent } from "@/lib/recordings.functions";
+import { sortRecordings } from "@/lib/recordings";
 import { useAudio } from "./audio-player";
 import { useEffect, useState } from "react";
 
@@ -74,22 +75,59 @@ function RecordingCard({ recording }: { recording: Recording }) {
 
 let libraryCache: Recording[] | null = null;
 let fullCache = false;
+let cacheAt = 0;
 let recentPromise: Promise<Recording[]> | null = null;
 let fullPromise: Promise<Recording[]> | null = null;
+const CLIENT_FRESH_FOR = 2 * 60 * 1000;
+
+function clientFresh() {
+  return libraryCache !== null && libraryCache.length > 0 && Date.now() - cacheAt < CLIENT_FRESH_FOR;
+}
+
+function store(next: Recording[], full: boolean) {
+  libraryCache = next;
+  cacheAt = Date.now();
+  if (full) fullCache = true;
+  return next;
+}
 
 function requestLibrary(full: boolean) {
   if (full) {
-    if (fullCache && libraryCache) return Promise.resolve(libraryCache);
-    fullPromise ??= loadLibrary()
-      .then((next) => { libraryCache = next; fullCache = true; return next; })
-      .catch((error: unknown) => { fullPromise = null; throw error; });
-    return fullPromise;
+    if (fullCache && clientFresh() && libraryCache) {
+      void refreshFull();
+      return Promise.resolve(libraryCache);
+    }
+    return refreshFull();
   }
-  if (libraryCache) return Promise.resolve(libraryCache);
+  if (clientFresh() && libraryCache) {
+    void refreshRecent();
+    return Promise.resolve(libraryCache);
+  }
+  return refreshRecent();
+}
+
+function refreshRecent() {
   recentPromise ??= loadRecent()
-    .then((next) => { if (!fullCache) libraryCache = next; return libraryCache ?? next; })
-    .catch((error: unknown) => { recentPromise = null; throw error; });
+    .then((next) => store(fullCache && libraryCache && libraryCache.length > next.length
+      ? sortMerge(libraryCache, next)
+      : next, false))
+    .catch((error: unknown) => { recentPromise = null; throw error; })
+    .finally(() => { recentPromise = null; });
   return recentPromise;
+}
+
+function refreshFull() {
+  fullPromise ??= loadLibrary()
+    .then((next) => store(next, true))
+    .catch((error: unknown) => { fullPromise = null; throw error; })
+    .finally(() => { fullPromise = null; });
+  return fullPromise;
+}
+
+function sortMerge(current: Recording[], incoming: Recording[]) {
+  const map = new Map(current.map((item) => [item.url, item]));
+  for (const item of incoming) map.set(item.url, item);
+  return sortRecordings([...map.values()]);
 }
 
 export function prefetchRecordings() {
@@ -122,10 +160,7 @@ export function RecordingList({ limit }: { limit?: number }) {
     let cancelled = false;
     const paint = (next: Recording[]) => { if (!cancelled) setRecords(next); };
     if (libraryCache) paint(libraryCache);
-    if (limit && libraryCache) return;
-    if (!limit && fullCache && libraryCache) return;
-    if (!limit) void requestLibrary(false).then(paint).catch(() => undefined);
-    requestLibrary(!limit)
+    requestLibrary(Boolean(!limit))
       .then(paint)
       .catch(() => { if (!cancelled && !libraryCache) setFailed(true); });
     return () => { cancelled = true; };
