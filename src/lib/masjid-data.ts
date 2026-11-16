@@ -104,11 +104,11 @@ export const notices: Notice[] = [
     published: "Current",
   },
   {
-    id: "esha-from-tuesday",
-    title: "Esha Azaan 20:10 · Salaah 20:20",
-    type: "Salaah change",
-    description: "Insha-Allah from Tuesday, Esha Azaan is 20:10 and Esha Salaah is 20:20.",
-    published: "From Tuesday",
+    id: "esha-current",
+    title: "Esha Salaah now 20:10",
+    type: "Salaah times",
+    description: "Esha Salaah now: 20:10. Azaan is 20:00.",
+    published: "Current",
   },
 ];
 

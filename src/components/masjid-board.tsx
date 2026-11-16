@@ -69,7 +69,12 @@ function useBoardDates() {
           day: "numeric",
           month: "long",
           year: "numeric",
-        }).format(now),
+        })
+          .formatToParts(now)
+          .filter((part) => part.type !== "era")
+          .map((part) => part.value)
+          .join("")
+          .trim(),
       );
     };
     tick();
