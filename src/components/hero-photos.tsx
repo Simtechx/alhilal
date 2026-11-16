@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { heroSlides } from "@/lib/masjid-data";
 
-/* 1. Timing */
-const FADE_MS = 1000;
+/* 1. Timing — short first entrance, then 4s crossfade in/out */
+const ENTRY_MS = 1500;
+const FADE_MS = 4000;
 const HOLD_MS = 10_000;
 
-/* 2. Prefetch next frame before crossfade (avoids blank flash) */
+/* 2. Prefetch next frame before crossfade (decode behind the current image) */
 function preload(src: string) {
   return new Promise<void>((resolve) => {
     const img = new Image();
@@ -25,14 +26,43 @@ function preload(src: string) {
   });
 }
 
-/* 3. Hero slideshow */
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/* 3. Hero slideshow — all frames stay mounted so opacity can crossfade both ways */
 export function HeroPhotos() {
   const [index, setIndex] = useState(0);
-  const [outgoing, setOutgoing] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
+  const [crossfading, setCrossfading] = useState(false);
+  const firstHold = useRef(true);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || heroSlides.length < 2) return;
+    if (prefersReducedMotion()) {
+      setRevealed(true);
+      return;
+    }
+    const first = heroSlides[0];
+    if (!first) {
+      setRevealed(true);
+      return;
+    }
+    let cancelled = false;
+    void preload(first.src).then(() => {
+      if (cancelled) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (!cancelled) setRevealed(true);
+        });
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!revealed || prefersReducedMotion() || heroSlides.length < 2) return;
 
     let cancelled = false;
     let holdId = 0;
@@ -41,44 +71,52 @@ export function HeroPhotos() {
     const nextSlide = heroSlides[next];
     if (nextSlide) void preload(nextSlide.src);
 
+    const wait = HOLD_MS + (firstHold.current ? ENTRY_MS : 0);
+    firstHold.current = false;
+
     holdId = window.setTimeout(() => {
       void (async () => {
         if (nextSlide) await preload(nextSlide.src);
         if (cancelled || !nextSlide) return;
-        setOutgoing(index);
-        setIndex(next);
-        fadeId = window.setTimeout(() => {
-          if (!cancelled) setOutgoing(null);
-        }, FADE_MS + 80);
+        // Lock 4s duration on every layer, then swap opacity so both fade.
+        setCrossfading(true);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (cancelled) return;
+            setIndex(next);
+            fadeId = window.setTimeout(() => {
+              if (!cancelled) setCrossfading(false);
+            }, FADE_MS + 80);
+          });
+        });
       })();
-    }, HOLD_MS);
+    }, wait);
 
     return () => {
       cancelled = true;
       window.clearTimeout(holdId);
       window.clearTimeout(fadeId);
     };
-  }, [index]);
+  }, [index, revealed]);
 
-  const layers = outgoing === null ? [index] : [outgoing, index];
+  const duration = crossfading ? FADE_MS : ENTRY_MS;
 
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-[1mm] border-champagne lg:aspect-[5/4]">
-      {layers.map((slideIndex) => {
-        const slide = heroSlides[slideIndex];
-        if (!slide) return null;
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border-[1mm] border-champagne bg-surface-3 lg:aspect-[5/4]">
+      {heroSlides.map((slide, slideIndex) => {
         const current = slideIndex === index;
+        const visible = revealed && current;
         return (
           <img
             key={slide.src}
             src={slide.src}
             alt={current ? slide.alt : ""}
             aria-hidden={current ? undefined : true}
-            fetchPriority={current ? "high" : "low"}
-            loading="eager"
+            fetchPriority={slideIndex === 0 ? "high" : "low"}
+            loading={slideIndex === 0 ? "eager" : "lazy"}
             decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-in-out ${slide.position} ${current ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
-            style={{ transitionDuration: `${FADE_MS}ms` }}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${slide.position} ${visible ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
+            style={{ transitionDuration: `${duration}ms` }}
           />
         );
       })}
