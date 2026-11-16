@@ -143,12 +143,12 @@ const fontStylesheet = "https://fonts.googleapis.com/css2?family=Fraunces:ital@0
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const page = pathname === "/board" ? <Outlet /> : <SiteShell><Outlet /></SiteShell>;
+  const isBoard = pathname === "/board";
 
   useEffect(() => {
-    if (pathname === "/board") return;
+    if (isBoard) return;
     prefetchRecordings();
-  }, [pathname]);
+  }, [isBoard]);
 
   useEffect(() => {
     if (document.getElementById("site-fonts")) return;
@@ -175,8 +175,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AudioProvider>
-        {page}
-        {pathname !== "/board" && (
+        {/* Keep shell mounted for normal pages; only the board is fullscreen chrome-free. */}
+        {isBoard ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
+        {!isBoard && (
           <>
             <PwaInstall />
             <PwaUpdate />

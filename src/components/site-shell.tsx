@@ -46,7 +46,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [open, setOpen] = useState(false);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   return (
     <div className="min-h-screen pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] md:pb-0">
@@ -63,7 +65,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
               ))}
             </nav>
             <div className="flex items-center gap-2">
-              <div id="pwa-install-anchor" className="lg:hidden" />
+              {/* Reserve space so the install portal cannot shift the header. */}
+              <div id="pwa-install-anchor" className="grid h-10 w-10 shrink-0 place-items-center lg:hidden" />
               <Link to="/live" className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:inline-flex">
                 <Radio size={15} /> Listen Live
               </Link>
@@ -90,7 +93,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
         )}
       </header>
 
-      <main key={pathname} className="page-in">{children}</main>
+      {/* Keep <main> mounted across routes — remounting via key caused page bumps. */}
+      <main>{children}</main>
 
       <footer className="mt-24 border-t border-border bg-secondary">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
