@@ -130,14 +130,14 @@ function PrayerTile({
             ? tone.dusk
             : tone.surface;
   return (
-    <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] p-4 text-center sm:p-5 md:p-7 ${dark ? rim.dark : rim.light} ${fill}`}>
+    <section className={`flex min-h-[8.5rem] min-w-0 flex-col items-center justify-center gap-2.5 rounded-[1.5rem] p-3.5 text-center sm:min-h-[10.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:p-5 md:p-7 ${dark ? rim.dark : rim.light} ${fill}`}>
       <div className="flex flex-wrap items-center justify-center gap-1">
-        <p className={`eyebrow text-sm tracking-[0.14em] sm:text-base lg:text-2xl ${active && !jumuahTone ? "!text-champagne" : ""}`}>
+        <p className={`eyebrow text-[0.7rem] tracking-[0.14em] sm:text-base lg:text-2xl ${active && !jumuahTone ? "!text-champagne" : ""}`}>
           {tileLabel[name] ?? name}
         </p>
         {active && <NextBadge />}
       </div>
-      <p className="tnum mt-4 font-serif text-3xl sm:text-5xl lg:text-7xl">{jamaat}</p>
+      <p className="tnum font-serif text-[2rem] leading-none sm:text-5xl lg:text-7xl">{jamaat}</p>
     </section>
   );
 }
@@ -145,15 +145,15 @@ function PrayerTile({
 function DayMarkTile({ label, time, active }: { label: string; time: string; active: boolean }) {
   return (
     <p
-      className={`rounded-2xl border-[0.35mm] px-4 py-3 text-center ${
+      className={`flex min-h-[5.25rem] flex-col items-center justify-center rounded-2xl border-[0.35mm] px-3 py-2.5 text-center sm:min-h-0 sm:px-4 sm:py-3 ${
         active ? `${tone.stone} border-primary text-white` : `border-champagne ${tone.surface}`
       }`}
     >
       <span className="flex flex-wrap items-center justify-center gap-1">
-        <span className={`eyebrow ${active ? "!text-white" : ""}`}>{label}</span>
+        <span className={`eyebrow text-[0.65rem] sm:text-xs ${active ? "!text-white" : ""}`}>{label}</span>
         {active && <NextBadge onDark />}
       </span>
-      <span className={`tnum mt-1 block font-serif text-2xl sm:text-3xl lg:text-4xl ${active ? "text-white" : "text-foreground"}`}>
+      <span className={`tnum mt-1 block font-serif text-xl leading-none sm:text-3xl lg:text-4xl ${active ? "text-white" : "text-foreground"}`}>
         {time}
       </span>
     </p>
@@ -205,13 +205,13 @@ export function MasjidBoard() {
         </div>
       )}
 
-      <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
+      <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 lg:auto-rows-fr">
         {prayers.map((prayer, i) => (
           <PrayerTile key={prayer.name} name={prayer.name} jamaat={prayer.jamaat} active={i === next} />
         ))}
-        <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${tone.olive}`}>
-          <p className="eyebrow">Jumuah by</p>
-          <p className="mt-4 font-serif text-3xl leading-tight text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
+        <section className={`flex min-h-[8.5rem] min-w-0 flex-col items-center justify-center gap-2 rounded-[1.5rem] border-[0.35mm] border-champagne p-3.5 text-center sm:min-h-[10.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:p-5 md:p-7 ${tone.olive}`}>
+          <p className="eyebrow text-[0.7rem] sm:text-base">Jumuah by</p>
+          <p className="text-balance font-serif text-xl leading-snug text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
         </section>
       </div>
 

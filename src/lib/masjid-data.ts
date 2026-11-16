@@ -97,17 +97,10 @@ export type Recording = {
 export type Notice = { id: string; title: string; type: string; description: string; published: string; expires?: string };
 export const notices: Notice[] = [
   {
-    id: "asr-current",
-    title: "Asr Salaah now 17:45",
+    id: "asr-esha-current",
+    title: "Asr Now 17:45 · Esha now 20:10",
     type: "Salaah times",
-    description: "Asr Salaah now: 17:45. Azaan is 17:30.",
-    published: "Current",
-  },
-  {
-    id: "esha-current",
-    title: "Esha Salaah now 20:10",
-    type: "Salaah times",
-    description: "Esha Salaah now: 20:10. Azaan is 20:00.",
+    description: "Asr Now 17:45  ·  Esha now 20:10",
     published: "Current",
   },
 ];
