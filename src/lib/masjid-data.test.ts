@@ -27,7 +27,7 @@ describe("next friday", () => {
 });
 describe("friday khutbah", () => {
   const fridayMorning = new Date("2026-11-13T10:00:00Z"); // 12:00 SAST
-  const fridayAtAsr = new Date("2026-11-13T15:30:00Z"); // 17:30 SAST
+  const fridayAtAsr = new Date("2026-11-13T15:45:00Z"); // 17:45 SAST (Asr jamaat)
   const thursday = new Date("2026-11-12T10:00:00Z");
   it("is Friday in Durban", () => expect(isFriday(fridayMorning)).toBe(true));
   it("replaces Zuhr with Khutbah before Asr on Friday", () => {

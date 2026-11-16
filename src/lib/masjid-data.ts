@@ -8,23 +8,23 @@ export type Prayer = { name: string; azaan?: string; jamaat: string };
 
 /* 3. Salaah timetable */
 export const timetable = {
-  // Published on alhilal.co.za and the masjid notice board on 13 November 2026.
+  // Published on https://alhilal.co.za/masjid_board.asp on 16 November 2026.
   verified: true,
-  effectiveDate: "13 November 2026",
-  lastVerified: "2026-11-13",
+  effectiveDate: "16 November 2026",
+  lastVerified: "2026-11-16",
   prayers: [
     { name: "Fajr", azaan: "04:00", jamaat: "04:25" },
     { name: "Zuhr", azaan: "12:15", jamaat: "12:30" },
-    { name: "Asr", azaan: "17:15", jamaat: "17:30" },
-    { name: "Maghrib", jamaat: "18:30" },
+    { name: "Asr", azaan: "17:30", jamaat: "17:45" },
+    { name: "Maghrib", jamaat: "18:33" },
     { name: "Esha", azaan: "20:00", jamaat: "20:10" },
   ] as Prayer[],
   secondary: [
-    { label: "Sehri ends", time: "03:24" },
-    { label: "Sunrise", time: "04:53" },
-    { label: "Ishraaq", time: "05:08" },
-    { label: "Zawaal", time: "11:40" },
-    { label: "Sunset", time: "18:27" },
+    { label: "Sehri ends", time: "03:21" },
+    { label: "Sunrise", time: "04:52" },
+    { label: "Ishraaq", time: "05:07" },
+    { label: "Zawaal", time: "11:41" },
+    { label: "Sunset", time: "18:30" },
   ],
   notes: [
     "Zuhr Azaan on Sundays and public holidays is 12:15.",
@@ -57,7 +57,7 @@ export function prayersFor(date = new Date()): Prayer[] {
 }
 
 export const jumuah = {
-  speaker: "Mufti Zubair Bhayat",
+  speaker: "Ml Mohammed Ilyaas Desai",
   note: "On Friday Only, Azaan 12:10 and Khutba at 12:45",
   times: [
     { label: "First Azaan", time: fridayKhutbah.azaan },
@@ -97,11 +97,11 @@ export type Recording = {
 export type Notice = { id: string; title: string; type: string; description: string; published: string; expires?: string };
 export const notices: Notice[] = [
   {
-    id: "asr-from-tuesday",
-    title: "Asr Azaan 17:30 · Salaah 17:45",
-    type: "Salaah change",
-    description: "Insha-Allah from Tuesday, Asr Azaan is 17:30 and Asr Salaah is 17:45.",
-    published: "From Tuesday",
+    id: "asr-current",
+    title: "Asr Salaah now 17:45",
+    type: "Salaah times",
+    description: "Asr Salaah now: 17:45. Azaan is 17:30.",
+    published: "Current",
   },
   {
     id: "esha-from-tuesday",
