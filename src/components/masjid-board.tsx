@@ -10,6 +10,8 @@ const tone = {
   olive: "bg-[oklch(0.80_0.022_155)]",
   stone: "bg-[oklch(0.52_0.018_85)]",
   grey: "bg-[oklch(0.945_0.006_100)]",
+  /** Soft champagne-apricot for Maghrib / Iftaar. */
+  dusk: "bg-[oklch(0.92_0.025_55)]",
   surface: "bg-surface-2",
   active: "bg-primary text-primary-foreground",
 } as const;
@@ -102,8 +104,21 @@ function PrayerTile({
   active: boolean;
 }) {
   const jumuahTone = name === "Khutbah";
-  const grey = name === "Fajr" || name === "Zuhr" || name === "Esha";
-  const fill = active && !jumuahTone ? tone.active : jumuahTone ? tone.olive : grey ? tone.grey : tone.surface;
+  const grey = name === "Fajr" || name === "Asr" || name === "Esha";
+  const surface = name === "Zuhr";
+  const dusk = name === "Maghrib";
+  const fill =
+    active && !jumuahTone
+      ? tone.active
+      : jumuahTone
+        ? tone.olive
+        : grey
+          ? tone.grey
+          : surface
+            ? tone.surface
+            : dusk
+              ? tone.dusk
+              : tone.surface;
   return (
     <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${fill}`}>
       <div className="flex flex-wrap items-center justify-center gap-1">
