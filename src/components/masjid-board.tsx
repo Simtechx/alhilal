@@ -15,6 +15,11 @@ const tone = {
   surface: "bg-surface-2",
   active: "bg-primary text-primary-foreground",
 } as const;
+/** Light tiles keep a hairline; dark emerald tiles need a brighter champagne rim for contrast. */
+const rim = {
+  light: "border-[0.35mm] border-champagne",
+  dark: "border-[0.75mm] border-[oklch(0.84_0.055_80)]",
+} as const;
 
 /* 2. Helpers */
 const toMin = (t: string) => {
@@ -107,20 +112,20 @@ function PrayerTile({
   const grey = name === "Fajr" || name === "Asr" || name === "Esha";
   const surface = name === "Zuhr";
   const dusk = name === "Maghrib";
-  const fill =
-    active && !jumuahTone
-      ? tone.active
-      : jumuahTone
-        ? tone.olive
-        : grey
-          ? tone.grey
-          : surface
-            ? tone.surface
-            : dusk
-              ? tone.dusk
-              : tone.surface;
+  const dark = active && !jumuahTone;
+  const fill = dark
+    ? tone.active
+    : jumuahTone
+      ? tone.olive
+      : grey
+        ? tone.grey
+        : surface
+          ? tone.surface
+          : dusk
+            ? tone.dusk
+            : tone.surface;
   return (
-    <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] border-[0.35mm] border-champagne p-4 text-center sm:p-5 md:p-7 ${fill}`}>
+    <section className={`flex min-w-0 flex-col items-center justify-between rounded-[1.75rem] p-4 text-center sm:p-5 md:p-7 ${dark ? rim.dark : rim.light} ${fill}`}>
       <div className="flex flex-wrap items-center justify-center gap-1">
         <p className={`eyebrow text-sm tracking-[0.14em] sm:text-base lg:text-2xl ${active && !jumuahTone ? "!text-champagne" : ""}`}>
           {tileLabel[name] ?? name}
@@ -189,7 +194,7 @@ export function MasjidBoard() {
       </header>
 
       {notice && (
-        <div className="rounded-3xl border-[0.35mm] border-champagne bg-primary px-5 py-4 text-center text-primary-foreground sm:px-8 sm:py-5">
+        <div className={`rounded-3xl bg-primary px-5 py-4 text-center text-primary-foreground sm:px-8 sm:py-5 ${rim.dark}`}>
           <p className="eyebrow !text-champagne">{notice.type}</p>
           <p className="mt-2 text-balance font-serif text-xl leading-snug sm:text-2xl lg:text-4xl">{notice.description}</p>
         </div>
