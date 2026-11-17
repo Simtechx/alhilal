@@ -94,6 +94,22 @@ export function BoardHubSettingsDrawer({ open, settings, onClose, onChange }: Pr
             </div>
           </div>
 
+          <Field label="Notices / messages (one per line — Glass Awqat)">
+            <textarea
+              className={`${inputClass} min-h-28 resize-y`}
+              value={settings.messages.join("\n")}
+              onChange={(e) =>
+                patch({
+                  messages: e.target.value
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean),
+                })
+              }
+              placeholder="Asr Now 17:45 · Esha now 20:10"
+            />
+          </Field>
+
           <div className="grid grid-cols-2 gap-3">
             <Field label="Hijri offset (days)">
               <input

@@ -123,7 +123,7 @@ export function BoardHubApp() {
     }
   }
 
-  const layoutProps = { settings, countdown, clock, gregorian, hijri, solarHighlight };
+  const layoutProps = { settings, countdown, clock, gregorian, hijri, solarHighlight, now };
   const Layout =
     settings.layout === "panoramic"
       ? PanoramicLayout
@@ -218,6 +218,7 @@ function defaultClientSettings(): BoardHubSettings {
       { id: "sunset", label: "Sunset", time: "18:30" },
       { id: "iftar", label: "Iftar", time: "18:33" },
     ],
+    messages: ["Asr Now 17:45 · Esha now 20:10"],
     hijriOffset: 0,
     clock12h: false,
     jamaatNowMinutes: 3,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHms, parseHm, resolveCountdown } from "./boardhub";
+import { formatHms, parseHm, resolveCountdown, resolvePeriod } from "./boardhub";
 
 const jamaat = [
   { id: "fajr", name: "Fajr", time: "04:25" },
@@ -39,5 +39,16 @@ describe("boardhub countdown", () => {
       expect(state.name).toBe("Fajr");
       expect(state.tomorrow).toBe(true);
     }
+  });
+});
+
+describe("boardhub period rail", () => {
+  it("tracks progress from current Jamaat toward the next", () => {
+    const now = new Date("2026-11-17T15:00:00+02:00");
+    const period = resolvePeriod(jamaat, now);
+    expect(period.current?.name).toBe("Zuhr");
+    expect(period.next.name).toBe("Asr");
+    expect(period.progress).toBeGreaterThan(0.4);
+    expect(period.progress).toBeLessThan(0.6);
   });
 });

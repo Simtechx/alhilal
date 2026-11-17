@@ -1,4 +1,4 @@
-import { timetable, TZ } from "@/lib/masjid-data";
+import { notices, timetable, TZ } from "@/lib/masjid-data";
 
 /* 1. Types */
 export type LayoutId = "smart" | "panoramic" | "led" | "split";
@@ -13,6 +13,8 @@ export type BoardHubSettings = {
   backgroundSrc: string;
   jamaat: JamaatSlot[];
   solar: SolarSlot[];
+  /** Board notices / messages shown on Glass Awqat. */
+  messages: string[];
   hijriOffset: number;
   clock12h: boolean;
   jamaatNowMinutes: number;
@@ -27,9 +29,17 @@ export type CountdownState =
   | { kind: "approaching"; name: string; time: string; totalSec: number; tomorrow: boolean }
   | { kind: "now"; name: string; time: string; remainSec: number };
 
+export type PeriodState = {
+  current: JamaatSlot | null;
+  next: JamaatSlot;
+  progress: number;
+  startTime: string;
+  endTime: string;
+};
+
 export const LAYOUTS: { id: LayoutId; num: string; label: string; blurb: string }[] = [
   { id: "smart", num: "01", label: "Smart Focus", blurb: "Large countdown, four tiles, compact solar footer" },
-  { id: "panoramic", num: "02", label: "Panoramic Masjid", blurb: "Photo header with clear timetable below" },
+  { id: "panoramic", num: "02", label: "Glass Awqat", blurb: "Frosted photo board with awqat grid and notices" },
   { id: "led", num: "03", label: "Ultra Clear LED", blurb: "High-contrast charcoal board for distance" },
   { id: "split", num: "04", label: "Split Command Centre", blurb: "Left countdown, right list, full solar bar" },
 ];
@@ -86,6 +96,7 @@ export function defaultSettings(): BoardHubSettings {
       { id: "sunset", label: "Sunset", time: secondary("Sunset", "18:30") },
       { id: "iftar", label: "Iftar", time: maghrib() },
     ],
+    messages: defaultMessages(),
     hijriOffset: 0,
     clock12h: false,
     jamaatNowMinutes: 3,
@@ -97,6 +108,12 @@ export function defaultSettings(): BoardHubSettings {
   };
 }
 
+function defaultMessages() {
+  const fromSite = notices.map((item) => item.title).filter(Boolean);
+  if (fromSite.length > 0) return fromSite.slice(0, 4);
+  return ["Please keep phones on silent inside the musallah.", "Jumuah parking — use Crescent Street entrances."];
+}
+
 /* 3. Persistence */
 export function loadSettings(): BoardHubSettings {
   if (typeof window === "undefined") return defaultSettings();
@@ -104,7 +121,14 @@ export function loadSettings(): BoardHubSettings {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultSettings();
     const parsed = JSON.parse(raw) as Partial<BoardHubSettings>;
-    return { ...defaultSettings(), ...parsed, jamaat: parsed.jamaat?.length === 4 ? parsed.jamaat : defaultSettings().jamaat, solar: parsed.solar?.length === 6 ? parsed.solar : defaultSettings().solar };
+    const base = defaultSettings();
+    return {
+      ...base,
+      ...parsed,
+      jamaat: parsed.jamaat?.length === 4 ? parsed.jamaat : base.jamaat,
+      solar: parsed.solar?.length === 6 ? parsed.solar : base.solar,
+      messages: Array.isArray(parsed.messages) && parsed.messages.length > 0 ? parsed.messages.map(String) : base.messages,
+    };
   } catch {
     return defaultSettings();
   }
@@ -222,4 +246,41 @@ export function nextSolarId(solar: SolarSlot[], now: Date): string | null {
     if (parseHm(slot.time) > nowSec) return slot.id;
   }
   return solar[0]?.id ?? null;
+}
+
+/** Current prayer window from last started Jamaat through the next — for progress rails. */
+export function resolvePeriod(jamaat: JamaatSlot[], now: Date): PeriodState {
+  const nowSec = wallSeconds(now);
+  const slots = jamaat.map((slot) => ({ ...slot, at: parseHm(slot.time) }));
+  const first = slots[0] ?? { id: "fajr", name: "Fajr", time: "00:00", at: 0 };
+  const last = slots[slots.length - 1] ?? first;
+
+  let current: (JamaatSlot & { at: number }) | null = null;
+  let next = first;
+
+  for (let i = 0; i < slots.length; i++) {
+    const slot = slots[i]!;
+    if (slot.at <= nowSec) current = slot;
+    else {
+      next = slot;
+      break;
+    }
+  }
+
+  if (!current) {
+    const start = last.at - 86_400;
+    const end = first.at;
+    const progress = end > start ? Math.min(1, Math.max(0, (nowSec - start) / (end - start))) : 0;
+    return { current: null, next: first, progress, startTime: last.time, endTime: first.time };
+  }
+
+  if (current.id === last.id && nowSec >= last.at) {
+    const end = first.at + 86_400;
+    const progress = Math.min(1, Math.max(0, (nowSec - current.at) / (end - current.at)));
+    return { current, next: first, progress, startTime: current.time, endTime: first.time };
+  }
+
+  const end = next.at;
+  const progress = end > current.at ? Math.min(1, Math.max(0, (nowSec - current.at) / (end - current.at))) : 0;
+  return { current, next, progress, startTime: current.time, endTime: next.time };
 }
