@@ -22,19 +22,34 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 /* 1. Error surfaces */
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+    <div className="flex min-h-[70vh] items-center justify-center px-5 py-16">
+      <div className="glass w-full max-w-xl rounded-[2rem] px-6 py-10 text-center shadow-soft sm:px-10">
+        <p className="eyebrow">GPS has left the chat</p>
+        <p className="tnum mt-5 font-serif text-[clamp(4.5rem,18vw,7.5rem)] leading-none tracking-tight text-primary">
+          4<span className="accent-italic">0</span>4
         </p>
-        <div className="mt-6">
+        <h1 className="mt-5 font-serif text-3xl text-primary sm:text-4xl">
+          This page took a wrong turn at Crescent Street.
+        </h1>
+        <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+          We asked the notice board, peeked at the parking, and even checked if it was
+          waiting for Jumuah. No luck — the link packed up and moved out.
+        </p>
+        <p className="mt-3 text-sm text-muted-foreground/80">
+          Your destination is unavailable. Recalculating…
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent"
           >
-            Go home
+            Back to the courtyard
+          </Link>
+          <Link
+            to="/salaah"
+            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/25 px-6 py-2.5 text-sm font-semibold text-primary transition hover:bg-secondary"
+          >
+            Check salaah times
           </Link>
         </div>
       </div>
