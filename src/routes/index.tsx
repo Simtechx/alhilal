@@ -1,12 +1,12 @@
 import { pageSEO, masjidSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { MixlrEmbed } from "@/components/mixlr-player";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
+import { LivePlayerShell, WhenNear } from "@/components/when-near";
 import { heroSlides, links, story } from "@/lib/masjid-data";
 
 /* 1. Route */
@@ -37,27 +37,6 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
       {children}
     </section>
   );
-}
-
-function WhenNear({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [show, setShow] = useState(false);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    if (!("IntersectionObserver" in window)) {
-      setShow(true);
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      setShow(true);
-      observer.disconnect();
-    }, { rootMargin: "240px" });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-  return <div ref={ref} className="min-h-44">{show ? children : null}</div>;
 }
 
 /* 3. Home composition */
@@ -113,14 +92,16 @@ function Index() {
           <div className="mt-8 grid min-w-0 gap-5 sm:mt-10 sm:gap-6 lg:grid-cols-2">
             <div className="glass-dark flex h-full min-w-0 flex-col overflow-hidden rounded-3xl p-4 sm:p-7">
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">Mixlr</p>
-              <WhenNear>
+              <WhenNear fallback={<LivePlayerShell label="Mixlr" />}>
                 <MixlrEmbed lazy />
               </WhenNear>
               <p className="mt-4 text-sm leading-relaxed opacity-70">Live from the masjid on Mixlr. <a href={links.live} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open Mixlr ↗</a></p>
             </div>
             <div className="glass-dark flex h-full min-w-0 flex-col overflow-hidden rounded-3xl p-4 sm:p-7">
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-champagne">LiveMasjid</p>
-              <WhenNear><LiveMasjidPlayer /></WhenNear>
+              <WhenNear fallback={<LivePlayerShell label="LiveMasjid" />}>
+                <LiveMasjidPlayer />
+              </WhenNear>
               <p className="mt-4 text-sm leading-relaxed opacity-70">Second stream on LiveMasjid. <a href={links.liveMasjid} target="_blank" rel="noreferrer" className="underline underline-offset-4">Open LiveMasjid ↗</a></p>
             </div>
           </div>

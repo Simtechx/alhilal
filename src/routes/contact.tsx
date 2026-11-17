@@ -39,8 +39,8 @@ function ContactPage() {
           </div>
         </div>
         <p className="text-muted-foreground">Suggestions and messages can be sent by email or WhatsApp.</p>
-        <div className="overflow-hidden rounded-[2rem] border border-border">
-          <iframe src={links.map} title="Map of Masjid Al Hilal, 139 Crescent Street, Overport" className="h-[420px] w-full border-0" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+        <div className="overflow-hidden rounded-[2rem] border border-border bg-surface-3">
+          <iframe src={links.map} title="Map of Masjid Al Hilal, 139 Crescent Street, Overport" className="h-[420px] w-full border-0 bg-surface-3" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
         </div>
       </div>
     </>

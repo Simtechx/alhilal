@@ -103,8 +103,7 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    filter: grayscale(0.85);
-    opacity: 0.2;
+    opacity: 0.14;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
     mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 0.4) 50%, #000 100%);
   }
@@ -113,8 +112,7 @@
   }
   /* Stronger mark on the private admin screens only. */
   body.watermark-strong::before {
-    opacity: 0.3;
-    filter: grayscale(0.7);
+    opacity: 0.28;
   }
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
 }
@@ -134,20 +132,20 @@
 }
 @utility tnum { font-variant-numeric: tabular-nums; }
 @utility glass {
-  background: color-mix(in oklab, white 58%, transparent);
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  background: color-mix(in oklab, white 72%, transparent);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
 }
 @utility glass-dark {
-  background: color-mix(in oklab, var(--primary-foreground) 8%, transparent);
-  backdrop-filter: blur(18px);
+  background: color-mix(in oklab, var(--primary-foreground) 10%, transparent);
+  backdrop-filter: blur(10px);
   border: 1px solid color-mix(in oklab, var(--primary-foreground) 14%, transparent);
 }
 @utility glass-nav {
-  background: color-mix(in oklab, var(--primary) 78%, transparent);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  background: color-mix(in oklab, var(--primary) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid color-mix(in oklab, white 22%, transparent);
   box-shadow: 0 10px 28px -16px color-mix(in oklab, var(--foreground) 55%, transparent);
 }

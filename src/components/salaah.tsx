@@ -20,13 +20,13 @@ export function NextJamaatPill() {
   const { prayers, resolved } = useResolvedTimetable();
   const n = now === null ? null : nextJamaat(prayers, now);
   return (
-    <div className="glass rounded-2xl px-5 py-4 shadow-xl" style={{ border: "0.5mm solid var(--champagne)" }}>
+    <div className="rounded-2xl border-[0.5mm] border-champagne bg-background/90 px-5 py-4 shadow-soft backdrop-blur-md">
       <p className="eyebrow !text-[0.62rem]">Next Jamaat</p>
-      <p className="mt-1 font-serif text-2xl text-primary">{n ? <>{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></> : "\u00a0"}</p>
+      <p className="mt-1 min-h-[2rem] font-serif text-2xl text-primary">{n ? <>{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></> : "\u00a0"}</p>
       {resolved.verified ? (
-        <p className="tnum mt-1 text-sm text-muted-foreground">{n ? `in ${formatCountdown(n.minutesLeft)}` : "\u00a0"}</p>
+        <p className="tnum mt-1 min-h-5 text-sm text-muted-foreground">{n ? `in ${formatCountdown(n.minutesLeft)}` : "\u00a0"}</p>
       ) : (
-        <Link to="/salaah" className="mt-1 block text-xs text-muted-foreground underline-offset-4 hover:underline">View timetable →</Link>
+        <Link to="/salaah" className="mt-1 block min-h-5 text-xs text-muted-foreground underline-offset-4 hover:underline">View timetable →</Link>
       )}
     </div>
   );
@@ -56,9 +56,9 @@ export function SalaahGrid() {
           const active = i === next;
           return (
             <div key={p.name} className={`min-w-0 rounded-2xl border-[0.5mm] border-champagne p-4 transition-colors sm:p-6 ${active ? "bg-primary text-primary-foreground shadow-soft" : i % 2 === 0 ? "bg-[oklch(0.945_0.006_100)] shadow-soft" : "bg-surface-3"}`}>
-              <div className="flex flex-wrap items-center justify-between gap-1">
+              <div className="flex min-h-5 flex-wrap items-center justify-between gap-1">
                 <p className={`eyebrow ${active ? "!text-champagne" : ""}`}>{p.name}</p>
-                {active && <span className="rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne">Next</span>}
+                <span className={`rounded-full bg-champagne/20 px-2 py-0.5 text-[0.6rem] font-semibold uppercase tracking-wider text-champagne ${active ? "" : "invisible"}`}>Next</span>
               </div>
               <p className="tnum mt-4 font-serif text-3xl sm:mt-6 sm:text-5xl">{p.jamaat}</p>
               {p.azaan && <p className={`tnum mt-2 text-sm ${active ? "opacity-70" : "text-muted-foreground"}`}>Azaan {p.azaan}</p>}

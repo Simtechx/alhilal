@@ -129,7 +129,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "preload", as: "style", href: "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -153,9 +156,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-/* 4. App providers (fonts, watermark, PWA after first paint) */
-const fontStylesheet = "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap";
-
+/* 4. App providers (watermark + PWA after first paint) */
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -167,23 +168,12 @@ function RootComponent() {
   }, [isBoard]);
 
   useEffect(() => {
-    if (document.getElementById("site-fonts")) return;
-    const link = document.createElement("link");
-    link.id = "site-fonts";
-    link.rel = "stylesheet";
-    link.href = fontStylesheet;
-    link.media = "print";
-    link.onload = () => { link.media = "all"; };
-    document.head.appendChild(link);
-  }, []);
-
-  useEffect(() => {
     const show = () => document.body.classList.add("watermark");
     if (!window.requestIdleCallback) {
-      const id = window.setTimeout(show, 300);
+      const id = window.setTimeout(show, 400);
       return () => window.clearTimeout(id);
     }
-    const id = window.requestIdleCallback(show, { timeout: 1200 });
+    const id = window.requestIdleCallback(show, { timeout: 2000 });
     return () => window.cancelIdleCallback(id);
   }, []);
 

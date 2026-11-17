@@ -170,7 +170,23 @@ export function RecordingList({ limit }: { limit?: number }) {
   }, [limit]);
 
   if (failed) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">The recording library could not be loaded. Try again in a moment.</p>;
-  if (!records) return <p className={`rounded-2xl border border-dashed border-border p-8 text-muted-foreground ${limit ? "min-h-64" : "min-h-[40vh]"}`}>Loading recordings…</p>;
+  if (!records) {
+    const rows = limit ?? 6;
+    return (
+      <div className={`grid gap-3 ${limit ? "" : "min-h-[40vh]"}`} aria-busy="true" aria-label="Loading recordings">
+        {Array.from({ length: rows }, (_, index) => (
+          <div key={index} className="flex items-center gap-3 rounded-2xl border-[0.4mm] border-champagne bg-[oklch(0.945_0.006_100)] px-3 py-3 sm:px-4">
+            <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-primary/10" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <div className="h-4 w-[78%] animate-pulse rounded bg-primary/10" />
+              <div className="h-3 w-[46%] animate-pulse rounded bg-primary/10" />
+            </div>
+            <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-primary/10" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (records.length === 0) return <p className="rounded-2xl border border-dashed border-border p-8 text-muted-foreground">No recordings are published in the library right now.</p>;
 
   if (limit) {

@@ -32,7 +32,9 @@ function AboutPage() {
         <h2 className="mt-3 text-4xl md:text-5xl">The masjid <span className="accent-italic">in pictures</span></h2>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {gallery.map((photo) => (
-            <img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" fetchPriority="low" className="aspect-[4/3] w-full rounded-2xl object-cover" />
+            <div key={photo.src} className="aspect-[4/3] overflow-hidden rounded-2xl bg-surface-3">
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" fetchPriority="low" className="h-full w-full object-cover" />
+            </div>
           ))}
         </div>
       </section>
