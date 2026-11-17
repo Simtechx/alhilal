@@ -144,7 +144,7 @@ const fontStylesheet = "https://fonts.googleapis.com/css2?family=Fraunces:ital@0
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isBoard = pathname === "/board";
+  const isBoard = pathname === "/board" || pathname === "/boardhub";
 
   useEffect(() => {
     if (isBoard) return;

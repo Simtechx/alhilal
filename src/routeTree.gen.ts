@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AudioRouteImport } from './routes/audio'
 import { Route as BoardRouteImport } from './routes/board'
+import { Route as BoardAdminRouteImport } from './routes/board-admin'
+import { Route as BoardhubRouteImport } from './routes/boardhub'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DownloadRouteImport } from './routes/download'
@@ -38,6 +40,16 @@ const AudioRoute = AudioRouteImport.update({
 const BoardRoute = BoardRouteImport.update({
   id: '/board',
   path: '/board',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardAdminRoute = BoardAdminRouteImport.update({
+  id: '/board-admin',
+  path: '/board-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BoardhubRoute = BoardhubRouteImport.update({
+  id: '/boardhub',
+  path: '/boardhub',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityRoute = CommunityRouteImport.update({
@@ -76,6 +88,8 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
   '/board': typeof BoardRoute
+  '/board-admin': typeof BoardAdminRoute
+  '/boardhub': typeof BoardhubRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
@@ -88,6 +102,8 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
   '/board': typeof BoardRoute
+  '/board-admin': typeof BoardAdminRoute
+  '/boardhub': typeof BoardhubRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
@@ -101,6 +117,8 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/audio': typeof AudioRoute
   '/board': typeof BoardRoute
+  '/board-admin': typeof BoardAdminRoute
+  '/boardhub': typeof BoardhubRoute
   '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/download': typeof DownloadRoute
@@ -115,6 +133,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/audio'
     | '/board'
+    | '/board-admin'
+    | '/boardhub'
     | '/community'
     | '/contact'
     | '/download'
@@ -127,6 +147,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/audio'
     | '/board'
+    | '/board-admin'
+    | '/boardhub'
     | '/community'
     | '/contact'
     | '/download'
@@ -139,6 +161,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/audio'
     | '/board'
+    | '/board-admin'
+    | '/boardhub'
     | '/community'
     | '/contact'
     | '/download'
@@ -152,6 +176,8 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AudioRoute: typeof AudioRoute
   BoardRoute: typeof BoardRoute
+  BoardAdminRoute: typeof BoardAdminRoute
+  BoardhubRoute: typeof BoardhubRoute
   CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
   DownloadRoute: typeof DownloadRoute
@@ -188,6 +214,20 @@ declare module '@tanstack/react-router' {
       path: '/board'
       fullPath: '/board'
       preLoaderRoute: typeof BoardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/board-admin': {
+      id: '/board-admin'
+      path: '/board-admin'
+      fullPath: '/board-admin'
+      preLoaderRoute: typeof BoardAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/boardhub': {
+      id: '/boardhub'
+      path: '/boardhub'
+      fullPath: '/boardhub'
+      preLoaderRoute: typeof BoardhubRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/community': {
@@ -240,6 +280,8 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AudioRoute: AudioRoute,
   BoardRoute: BoardRoute,
+  BoardAdminRoute: BoardAdminRoute,
+  BoardhubRoute: BoardhubRoute,
   CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
   DownloadRoute: DownloadRoute,

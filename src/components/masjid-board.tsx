@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { jumuah, nextJamaat, notices, prayersFor, timetable, TZ } from "@/lib/masjid-data";
+import { useResolvedTimetable } from "@/hooks/use-resolved-timetable";
+import { jumuah, nextJamaat, notices, TZ } from "@/lib/masjid-data";
 import { useNow } from "./salaah";
 import { Wordmark } from "./site-shell";
+
 
 /* 1. Board tokens */
 const tileLabel: Record<string, string> = { Maghrib: "Maghrib / Iftaar" };
@@ -84,14 +86,17 @@ function useBoardDates() {
   return { english, islamic };
 }
 
-function useRotatingNotice() {
+function useRotatingNotice(items: { id: string; type: string; description: string }[]) {
   const [index, setIndex] = useState(0);
   useEffect(() => {
-    if (notices.length < 2) return;
-    const id = setInterval(() => setIndex((i) => (i + 1) % notices.length), 9000);
+    setIndex(0);
+  }, [items.map((item) => item.id).join("|")]);
+  useEffect(() => {
+    if (items.length < 2) return;
+    const id = setInterval(() => setIndex((i) => (i + 1) % items.length), 9000);
     return () => clearInterval(id);
-  }, []);
-  return notices[index] ?? null;
+  }, [items.length, items.map((item) => item.id).join("|")]);
+  return items[index] ?? null;
 }
 
 /* 4. Pieces */
@@ -114,7 +119,7 @@ function PrayerTile({
   active: boolean;
 }) {
   const jumuahTone = name === "Khutbah";
-  const grey = name === "Fajr" || name === "Asr" || name === "Esha";
+  const grey = name === "Fajr" || name === "Asr" || name === "Esha" || name === "Esha Friday";
   const surface = name === "Zuhr";
   const dusk = name === "Maghrib";
   const dark = active && !jumuahTone;
@@ -165,12 +170,16 @@ export function MasjidBoard() {
   const clock = useClock();
   const { english, islamic } = useBoardDates();
   const now = useNow();
-  const notice = useRotatingNotice();
-  const prayers = prayersFor();
+  const { resolved, prayers, notices: scheduleMsgs, fridayEshaActive } = useResolvedTimetable();
+  const fridayEshaNotice = fridayEshaActive
+    ? [{ id: "friday-esha", type: "Friday Esha", description: "Friday Esha only: 30 Mins after normal Esha time", published: "Friday" }]
+    : [];
+  const boardNotices = [...fridayEshaNotice, ...scheduleMsgs, ...(scheduleMsgs.length || fridayEshaActive ? [] : notices)];
+  const notice = useRotatingNotice(boardNotices);
   const next = now === null ? -1 : nextJamaat(prayers, now).index;
 
   const marks = dayMarks.flatMap((label) => {
-    const row = timetable.secondary.find((item) => item.label === label);
+    const row = resolved.secondary.find((item) => item.label === label);
     return row ? [row] : [];
   });
   const nextMark =
@@ -178,11 +187,12 @@ export function MasjidBoard() {
       ? ""
       : (marks.find((item) => toMin(item.time) > now) ?? marks.find((item) => item.label === "Sehri ends"))?.label ?? "";
 
-  const sunset = timetable.secondary.find((item) => item.label === "Sunset");
+  const sunset = resolved.secondary.find((item) => item.label === "Sunset");
   const tickerText = [
-    ...timetable.prayers.filter((prayer) => prayer.azaan).map((prayer) => `${prayer.name} Azaan ${prayer.azaan}`),
+    ...prayers.filter((prayer) => prayer.azaan).map((prayer) => `${prayer.name} Azaan ${prayer.azaan}`),
     sunset ? `Sunset ${sunset.time}` : "",
-    ...timetable.notes,
+    `Maghrib / Iftar ${prayers.find((p) => p.name === "Maghrib")?.jamaat ?? ""}`,
+    ...resolved.notes,
   ]
     .filter(Boolean)
     .join("      ·      ");

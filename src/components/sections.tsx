@@ -36,6 +36,9 @@ export function JumuahCard() {
           <p className="mt-6 text-sm text-ink-foreground/70">Friday times will be published once confirmed.</p>
         )}
         {jumuah.note && <p className="mt-6 text-sm text-ink-foreground/70">{jumuah.note}</p>}
+        <p className="mt-4 text-sm text-ink-foreground/70">
+          Friday Esha only: 30 mins after normal Esha time. On the board it shows as <span className="text-champagne">Esha Friday</span>.
+        </p>
       </div>
     </div>
   );
