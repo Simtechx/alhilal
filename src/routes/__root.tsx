@@ -172,6 +172,12 @@ function RootComponent() {
     return () => window.cancelIdleCallback(id);
   }, []);
 
+  useEffect(() => {
+    const stronger = pathname === "/board-admin";
+    document.body.classList.toggle("watermark-strong", stronger);
+    return () => document.body.classList.remove("watermark-strong");
+  }, [pathname]);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
