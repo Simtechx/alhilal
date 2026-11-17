@@ -124,10 +124,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <p className="border-t border-border py-5 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Al-Hilal Trust · Masjid Al Hilal</p>
       </footer>
 
-      <nav className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 rounded-full px-1 py-2.5 shadow-soft md:hidden">
+      <nav className="glass-nav fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 grid grid-cols-4 rounded-full px-1 py-2.5 md:hidden">
         {barNav.map(({ to, label, short, icon: Icon }) => (
           <Link key={to} to={to} activeOptions={{ exact: to === "/" }}
-            className="flex flex-col items-center gap-1 text-[0.68rem] font-medium text-muted-foreground data-[status=active]:text-primary">
+            className="flex flex-col items-center gap-1 text-[0.68rem] font-medium text-primary-foreground/70 data-[status=active]:text-champagne">
             {Icon && <Icon size={19} strokeWidth={1.75} />} {short ?? label}
           </Link>
         ))}
