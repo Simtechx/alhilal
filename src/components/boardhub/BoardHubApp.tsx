@@ -13,6 +13,7 @@ import {
   type LayoutId,
 } from "@/lib/boardhub";
 import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Settings2 } from "lucide-react";
+import { BoardScaleStage } from "@/components/board-scale-stage";
 import { PanoramicLayout, SmartFocusLayout, SplitCommandLayout, UltraClearLayout } from "./layouts";
 import { BoardHubSettingsDrawer } from "./settings";
 
@@ -189,7 +190,9 @@ export function BoardHubApp() {
             fullscreen ? "h-full max-w-none rounded-none border-0" : "aspect-video max-w-[1920px]"
           }`}
         >
-          <Layout {...layoutProps} />
+          <BoardScaleStage>
+            <Layout {...layoutProps} />
+          </BoardScaleStage>
         </div>
       </div>
 

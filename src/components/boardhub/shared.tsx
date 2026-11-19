@@ -28,16 +28,16 @@ export function CountdownPanel({
 
   return (
     <div className={`flex min-h-0 flex-col justify-center text-center ${className}`}>
-      <p className={`text-[0.7rem] font-semibold uppercase tracking-[0.28em] sm:text-xs ${gold || dark ? "text-[oklch(0.84_0.055_80)]" : "text-champagne"}`}>
+      <p className={`text-xs font-semibold uppercase tracking-[0.28em] ${gold || dark ? "text-[oklch(0.84_0.055_80)]" : "text-champagne"}`}>
         {label}
       </p>
-      <p className={`mt-2 font-serif leading-none tracking-tight ${dark || gold ? "text-white" : "text-primary"} text-[clamp(2.4rem,6vw,5.5rem)]`}>
+      <p className={`mt-2 font-serif text-7xl leading-none tracking-tight ${dark || gold ? "text-white" : "text-primary"}`}>
         {countdown.name}
       </p>
-      <p className={`tnum mt-2 font-serif text-[clamp(1.6rem,3.5vw,3rem)] leading-none ${dark || gold ? "text-white/90" : "text-primary/85"}`}>
+      <p className={`tnum mt-2 font-serif text-5xl leading-none ${dark || gold ? "text-white/90" : "text-primary/85"}`}>
         {countdown.time}
       </p>
-      <p className={`tnum mt-4 font-serif tabular-nums leading-none tracking-wide ${gold ? "text-[oklch(0.88_0.08_85)]" : dark ? "text-white" : "text-primary"} text-[clamp(2rem,7vw,5rem)]`}>
+      <p className={`tnum mt-4 font-serif text-8xl tabular-nums leading-none tracking-wide ${gold ? "text-[oklch(0.88_0.08_85)]" : dark ? "text-white" : "text-primary"}`}>
         {clock}
       </p>
       <p className={`mt-2 text-[0.7rem] font-medium uppercase tracking-[0.2em] ${dark || gold ? "text-white/55" : "text-muted-foreground"}`}>
@@ -57,7 +57,7 @@ export function JamaatTiles({
   variant?: "cream" | "led" | "olive";
 }) {
   return (
-    <div className="grid min-h-0 grid-cols-4 gap-2 sm:gap-3">
+    <div className="grid min-h-0 grid-cols-4 gap-3">
       {jamaat.map((slot) => {
         const active = slot.name === activeName;
         const base =
@@ -73,9 +73,9 @@ export function JamaatTiles({
                 ? "bg-primary text-primary-foreground"
                 : "bg-[oklch(0.945_0.006_100)] text-primary";
         return (
-          <div key={slot.id} className={`flex min-h-0 flex-col items-center justify-center rounded-2xl border border-champagne/50 px-2 py-3 text-center ${base}`}>
-            <p className={`text-[0.65rem] font-semibold uppercase tracking-[0.18em] ${active && variant !== "led" ? "text-champagne" : "opacity-70"}`}>{slot.name}</p>
-            <p className="tnum mt-1.5 font-serif text-[clamp(1.25rem,2.8vw,2.4rem)] leading-none">{slot.time}</p>
+          <div key={slot.id} className={`flex min-h-0 flex-col items-center justify-center rounded-2xl border border-champagne/50 px-3 py-4 text-center ${base}`}>
+            <p className={`text-xs font-semibold uppercase tracking-[0.18em] ${active && variant !== "led" ? "text-champagne" : "opacity-70"}`}>{slot.name}</p>
+            <p className="tnum mt-2 font-serif text-4xl leading-none">{slot.time}</p>
           </div>
         );
       })}
@@ -102,7 +102,7 @@ export function JamaatStack({
             }`}
           >
             <p className={`text-sm font-semibold uppercase tracking-[0.16em] ${active ? "text-champagne" : "opacity-70"}`}>{slot.name}</p>
-            <p className="tnum font-serif text-[clamp(1.5rem,3vw,2.6rem)] leading-none">{slot.time}</p>
+            <p className="tnum font-serif text-5xl leading-none">{slot.time}</p>
           </div>
         );
       })}
@@ -122,7 +122,7 @@ export function SolarGrid({
   tone?: "light" | "dark";
 }) {
   return (
-    <div className={`grid min-h-0 gap-2 ${columns === 6 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-3"}`}>
+    <div className={`grid min-h-0 gap-3 ${columns === 6 ? "grid-cols-6" : "grid-cols-3"}`}>
       {solar.map((slot) => {
         const Icon = solarIcon[slot.id as keyof typeof solarIcon] ?? Timer;
         const on = highlightId === slot.id;
@@ -135,11 +135,11 @@ export function SolarGrid({
               ? "bg-primary text-primary-foreground"
               : "bg-[oklch(0.945_0.006_100)] text-primary";
         return (
-          <div key={slot.id} className={`flex min-h-0 items-center gap-2 rounded-xl border border-champagne/40 px-2.5 py-2 ${shell}`}>
-            <Icon size={16} className="shrink-0 opacity-70" />
+          <div key={slot.id} className={`flex min-h-0 items-center gap-2 rounded-xl border border-champagne/40 px-3 py-3 ${shell}`}>
+            <Icon size={18} className="shrink-0 opacity-70" />
             <div className="min-w-0">
-              <p className="truncate text-[0.6rem] font-semibold uppercase tracking-[0.14em] opacity-70">{slot.label}</p>
-              <p className="tnum font-serif text-lg leading-none sm:text-xl">{slot.time}</p>
+              <p className="truncate text-[0.65rem] font-semibold uppercase tracking-[0.14em] opacity-70">{slot.label}</p>
+              <p className="tnum font-serif text-2xl leading-none">{slot.time}</p>
             </div>
           </div>
         );
@@ -168,16 +168,16 @@ export function BoardMeta({
   return (
     <div className="flex min-h-0 items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3">
-        <img src={logoSrc} alt="" className="h-10 w-10 rounded-xl object-contain sm:h-12 sm:w-12" />
+        <img src={logoSrc} alt="" className="h-14 w-14 rounded-xl object-contain" />
         <div className="min-w-0">
-          <p className={`truncate font-serif text-xl leading-tight sm:text-2xl ${invert ? "text-white" : "text-primary"}`}>{masjid}</p>
-          <p className={`truncate text-xs tracking-wide ${invert ? "text-white/60" : "text-muted-foreground"}`}>{location}</p>
+          <p className={`truncate font-serif text-3xl leading-tight ${invert ? "text-white" : "text-primary"}`}>{masjid}</p>
+          <p className={`truncate text-sm tracking-wide ${invert ? "text-white/60" : "text-muted-foreground"}`}>{location}</p>
         </div>
       </div>
       <div className="min-w-0 text-right">
-        <p className={`tnum font-serif text-2xl leading-none sm:text-3xl ${invert ? "text-white" : "text-primary"}`}>{clock}</p>
-        <p className={`mt-1 truncate text-[0.7rem] ${invert ? "text-white/65" : "text-muted-foreground"}`}>{gregorian}</p>
-        <p className={`truncate text-[0.7rem] ${invert ? "text-white/55" : "text-muted-foreground"}`}>{hijri}</p>
+        <p className={`tnum font-serif text-5xl leading-none ${invert ? "text-white" : "text-primary"}`}>{clock}</p>
+        <p className={`mt-1 truncate text-sm ${invert ? "text-white/65" : "text-muted-foreground"}`}>{gregorian}</p>
+        <p className={`truncate text-sm ${invert ? "text-white/55" : "text-muted-foreground"}`}>{hijri}</p>
       </div>
     </div>
   );

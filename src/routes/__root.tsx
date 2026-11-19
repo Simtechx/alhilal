@@ -22,36 +22,30 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 /* 1. Error surfaces */
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-5 py-16">
-      <div className="glass w-full max-w-xl rounded-[2rem] px-6 py-10 text-center shadow-soft sm:px-10">
-        <p className="eyebrow">GPS has left the chat</p>
-        <p className="tnum mt-5 font-serif text-[clamp(4.5rem,18vw,7.5rem)] leading-none tracking-tight text-primary">
+    <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-5 py-16">
+      {/* Soft homepage atmosphere behind the frost card */}
+      <img
+        src="/nu/06_nuHilal.webp"
+        alt=""
+        aria-hidden
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[72%_28%] opacity-[0.18] blur-[1px]"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background" />
+
+      <div className="relative z-[1] w-full max-w-lg rounded-[2rem] border border-white/45 bg-[oklch(0.92_0.008_95)/0.72] px-6 py-12 text-center shadow-[inset_0_1px_0_oklch(1_0_0_/0.55),0_24px_60px_-36px_oklch(0.22_0.045_175_/0.55)] backdrop-blur-xl sm:px-10 sm:py-14">
+        <p className="tnum font-serif text-[clamp(4.5rem,16vw,6.5rem)] leading-none tracking-tight text-primary">
           4<span className="accent-italic">0</span>4
         </p>
-        <h1 className="mt-5 font-serif text-3xl text-primary sm:text-4xl">
-          This page took a wrong turn at Crescent Street.
-        </h1>
-        <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
-          We asked the notice board, peeked at the parking, and even checked if it was
-          waiting for Jumuah. No luck — the link packed up and moved out.
+        <h1 className="mt-5 font-serif text-3xl text-primary sm:text-4xl">Page not found</h1>
+        <p className="mx-auto mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
+          This link made wudu, then forgot where it was going. It never made it back to the musallah.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground/80">
-          Your destination is unavailable. Recalculating…
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent"
-          >
-            Back to the courtyard
-          </Link>
-          <Link
-            to="/salaah"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-primary/25 px-6 py-2.5 text-sm font-semibold text-primary transition hover:bg-secondary"
-          >
-            Check salaah times
-          </Link>
-        </div>
+        <Link
+          to="/"
+          className="mt-9 inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-8 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-accent"
+        >
+          Go home
+        </Link>
       </div>
     </div>
   );

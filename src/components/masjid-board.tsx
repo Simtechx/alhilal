@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BoardScaleStage } from "@/components/board-scale-stage";
 import { useResolvedTimetable } from "@/hooks/use-resolved-timetable";
 import { jumuah, nextJamaat, notices, TZ } from "@/lib/masjid-data";
 import { useNow } from "./salaah";
@@ -103,8 +104,8 @@ function useRotatingNotice(items: { id: string; type: string; description: strin
 function BoardDates({ english, islamic, className = "" }: { english: string; islamic: string; className?: string }) {
   return (
     <div className={`min-w-0 text-center ${className}`}>
-      <p className="font-serif text-sm leading-tight text-primary sm:text-base md:text-lg lg:text-2xl">{english || "\u00a0"}</p>
-      <p className="mt-1 font-serif text-sm leading-tight text-primary/80 sm:text-base md:text-lg lg:mt-1.5 lg:text-xl">{islamic || "\u00a0"}</p>
+      <p className="font-serif text-2xl leading-tight text-primary">{english || "\u00a0"}</p>
+      <p className="mt-1.5 font-serif text-xl leading-tight text-primary/80">{islamic || "\u00a0"}</p>
     </div>
   );
 }
@@ -135,14 +136,14 @@ function PrayerTile({
             ? tone.dusk
             : tone.surface;
   return (
-    <section className={`flex min-h-[8.5rem] min-w-0 flex-col items-center justify-center gap-2.5 rounded-[1.5rem] p-3.5 text-center sm:min-h-[10.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:p-5 md:p-7 ${dark ? rim.dark : rim.light} ${fill}`}>
-      <div className="flex flex-wrap items-center justify-center gap-1">
-        <p className={`eyebrow text-[0.7rem] tracking-[0.14em] sm:text-base lg:text-2xl ${active && !jumuahTone ? "!text-champagne" : ""}`}>
+    <section className={`flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-[1.75rem] p-6 text-center ${dark ? rim.dark : rim.light} ${fill}`}>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <p className={`eyebrow text-2xl tracking-[0.14em] ${active && !jumuahTone ? "!text-champagne" : ""}`}>
           {tileLabel[name] ?? name}
         </p>
         {active && <NextBadge />}
       </div>
-      <p className="tnum font-serif text-[2rem] leading-none sm:text-5xl lg:text-7xl">{jamaat}</p>
+      <p className="tnum font-serif text-7xl leading-none">{jamaat}</p>
     </section>
   );
 }
@@ -150,15 +151,15 @@ function PrayerTile({
 function DayMarkTile({ label, time, active }: { label: string; time: string; active: boolean }) {
   return (
     <p
-      className={`flex min-h-[5.25rem] flex-col items-center justify-center rounded-2xl border-[0.35mm] px-3 py-2.5 text-center sm:min-h-0 sm:px-4 sm:py-3 ${
+      className={`flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border-[0.35mm] px-4 py-4 text-center ${
         active ? `${tone.stone} border-primary text-white` : `border-champagne ${tone.surface}`
       }`}
     >
-      <span className="flex flex-wrap items-center justify-center gap-1">
-        <span className={`eyebrow text-[0.65rem] sm:text-xs ${active ? "!text-white" : ""}`}>{label}</span>
+      <span className="flex flex-wrap items-center justify-center gap-2">
+        <span className={`eyebrow text-sm ${active ? "!text-white" : ""}`}>{label}</span>
         {active && <NextBadge onDark />}
       </span>
-      <span className={`tnum mt-1 block font-serif text-xl leading-none sm:text-3xl lg:text-4xl ${active ? "text-white" : "text-foreground"}`}>
+      <span className={`tnum mt-2 block font-serif text-4xl leading-none ${active ? "text-white" : "text-foreground"}`}>
         {time}
       </span>
     </p>
@@ -198,47 +199,50 @@ export function MasjidBoard() {
     .join("      ·      ");
 
   return (
-    <div className="flex min-h-screen flex-col gap-3 bg-transparent p-3 sm:gap-4 sm:p-4 md:p-6 xl:h-dvh xl:overflow-hidden">
-      <header className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4 lg:gap-x-6">
-        <Wordmark />
-        <BoardDates english={english} islamic={islamic} className="hidden sm:block" />
-        <p className={`tnum min-w-[8ch] shrink-0 justify-self-end rounded-full border-[0.35mm] border-champagne ${tone.grey} px-4 py-2 text-center font-serif text-2xl leading-none text-primary sm:px-6 sm:text-5xl lg:text-6xl`}>
-          {clock}
-        </p>
-        <BoardDates english={english} islamic={islamic} className="col-span-2 sm:hidden" />
-      </header>
+    <div className="h-dvh w-full overflow-hidden bg-transparent">
+      <BoardScaleStage>
+        <div className="flex h-full min-h-0 flex-col gap-4 bg-transparent p-7">
+          <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-6">
+            <Wordmark />
+            <BoardDates english={english} islamic={islamic} />
+            <p className={`tnum min-w-[8ch] shrink-0 justify-self-end rounded-full border-[0.35mm] border-champagne ${tone.grey} px-7 py-3 text-center font-serif text-6xl leading-none text-primary`}>
+              {clock}
+            </p>
+          </header>
 
-      {notice && (
-        <div className={`rounded-3xl bg-primary px-5 py-4 text-center text-primary-foreground sm:px-8 sm:py-5 ${rim.dark}`}>
-          <p className="eyebrow !text-champagne">{notice.type}</p>
-          <p className="mt-2 text-balance font-serif text-xl leading-snug sm:text-2xl lg:text-4xl">{notice.description}</p>
+          {notice && (
+            <div className={`shrink-0 rounded-3xl bg-primary px-8 py-5 text-center text-primary-foreground ${rim.dark}`}>
+              <p className="eyebrow !text-champagne">{notice.type}</p>
+              <p className="mt-2 text-balance font-serif text-4xl leading-snug">{notice.description}</p>
+            </div>
+          )}
+
+          <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-3 gap-4">
+            {prayers.map((prayer, i) => (
+              <PrayerTile key={prayer.name} name={prayer.name} jamaat={prayer.jamaat} active={i === next} />
+            ))}
+            <section className={`flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-[1.75rem] border-[0.35mm] border-champagne p-6 text-center ${tone.olive}`}>
+              <p className="eyebrow text-2xl">Jumuah by</p>
+              <p className="text-balance font-serif text-5xl leading-snug text-primary">{jumuah.speaker ?? "To be confirmed"}</p>
+            </section>
+          </div>
+
+          <div className="grid shrink-0 grid-cols-4 gap-4">
+            {marks.map((item) => (
+              <DayMarkTile key={item.label} label={item.label} time={item.time} active={item.label === nextMark} />
+            ))}
+          </div>
+
+          <div className={`shrink-0 overflow-hidden rounded-full border-[0.4mm] border-champagne ${tone.grey} text-primary shadow-soft`}>
+            <p className="board-ticker w-max whitespace-nowrap py-4 text-lg font-medium tracking-[0.14em]">
+              <span className="inline-block px-8">{tickerText}</span>
+              <span className="inline-block px-8" aria-hidden="true">
+                {tickerText}
+              </span>
+            </p>
+          </div>
         </div>
-      )}
-
-      <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 lg:auto-rows-fr">
-        {prayers.map((prayer, i) => (
-          <PrayerTile key={prayer.name} name={prayer.name} jamaat={prayer.jamaat} active={i === next} />
-        ))}
-        <section className={`flex min-h-[8.5rem] min-w-0 flex-col items-center justify-center gap-2 rounded-[1.5rem] border-[0.35mm] border-champagne p-3.5 text-center sm:min-h-[10.5rem] sm:gap-4 sm:rounded-[1.75rem] sm:p-5 md:p-7 ${tone.olive}`}>
-          <p className="eyebrow text-[0.7rem] sm:text-base">Jumuah by</p>
-          <p className="text-balance font-serif text-xl leading-snug text-primary sm:text-4xl lg:text-5xl">{jumuah.speaker ?? "To be confirmed"}</p>
-        </section>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-        {marks.map((item) => (
-          <DayMarkTile key={item.label} label={item.label} time={item.time} active={item.label === nextMark} />
-        ))}
-      </div>
-
-      <div className={`overflow-hidden rounded-full border-[0.4mm] border-champagne ${tone.grey} text-primary shadow-soft`}>
-        <p className="board-ticker w-max whitespace-nowrap py-3.5 text-sm font-medium tracking-[0.14em]">
-          <span className="inline-block px-8">{tickerText}</span>
-          <span className="inline-block px-8" aria-hidden="true">
-            {tickerText}
-          </span>
-        </p>
-      </div>
+      </BoardScaleStage>
     </div>
   );
 }
