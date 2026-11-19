@@ -1,15 +1,15 @@
 import { pageSEO, masjidSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
-import { useState } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
+import { HeroTagline } from "@/components/hero-tagline";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { MixlrEmbed } from "@/components/mixlr-player";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
 import { LivePlayerShell, WhenNear } from "@/components/when-near";
 import { usePrefetchRecordings } from "@/hooks/use-prefetch-recordings";
-import { heroSlides, links, pickHeroTagline, story } from "@/lib/masjid-data";
+import { heroSlides, links, story } from "@/lib/masjid-data";
 
 /* 1. Route */
 export const Route = createFileRoute("/")({
@@ -44,7 +44,6 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
 /* 3. Home composition */
 function Index() {
   usePrefetchRecordings();
-  const [tagline] = useState(pickHeroTagline);
 
   return (
     <>
@@ -52,9 +51,7 @@ function Index() {
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-16">
         <div>
           <p className="eyebrow">Overport · Durban</p>
-          <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl" suppressHydrationWarning>
-            {tagline.lead}<br /><span className="accent-italic">{tagline.accent}</span>
-          </h1>
+          <HeroTagline />
           <p className="mt-6 text-lg text-muted-foreground">Serving the community since 2004.</p>
           <div className="mt-9 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
             <Link to="/live" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-accent sm:min-h-12 sm:gap-2 sm:px-7 sm:py-3.5 sm:text-base"><Radio size={16} className="shrink-0" /> Listen Live</Link>

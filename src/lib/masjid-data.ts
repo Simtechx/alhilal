@@ -124,33 +124,59 @@ export const heroTaglines: HeroTagline[] = [
   { lead: "Inspiration for the Heart.", accent: "Guidance for the Journey." },
   { lead: "A Place of Inspiration.", accent: "A Centre of Guidance." },
   { lead: "Inspired to Learn.", accent: "Guided to Grow." },
+  { lead: "Inspiration to Learn.", accent: "Guidance to Grow." },
+  { lead: "Discover Inspiration.", accent: "Find Guidance." },
+  { lead: "Learn with Purpose.", accent: "Live with Guidance." },
 ];
 
 const HERO_TAGLINE_KEY = "alhilal-hero-tagline";
 
-/** Random tagline for this page load; skips the last one used when possible. */
-export function pickHeroTagline(): HeroTagline {
-  const list = heroTaglines;
-  const fallback = list[5] ?? list[0]!;
-  if (typeof window === "undefined" || list.length === 0) return fallback;
-
-  let last = -1;
+function readLastTaglineIndex(): number {
+  if (typeof window === "undefined") return -1;
   try {
-    last = Number(window.sessionStorage.getItem(HERO_TAGLINE_KEY));
+    const last = Number(window.sessionStorage.getItem(HERO_TAGLINE_KEY));
+    return Number.isFinite(last) ? last : -1;
   } catch {
-    /* private mode */
+    return -1;
   }
-  if (!Number.isFinite(last)) last = -1;
+}
 
-  const choices = list.map((_, i) => i).filter((i) => i !== last);
-  const pool = choices.length > 0 ? choices : list.map((_, i) => i);
-  const index = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+function writeLastTaglineIndex(index: number) {
+  if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(HERO_TAGLINE_KEY, String(index));
   } catch {
     /* private mode */
   }
-  return list[index]!;
+}
+
+/** Random tagline for this page load; skips the last one used when possible. */
+export function pickHeroTagline(): HeroTagline {
+  return resolveHeroTaglineSwap().to;
+}
+
+/**
+ * Previous + next tagline for a soft crossfade on refresh.
+ * `from` is the last shown line (or the new one on first visit).
+ */
+export function resolveHeroTaglineSwap(): { from: HeroTagline; to: HeroTagline; firstVisit: boolean } {
+  const list = heroTaglines;
+  const fallbackIndex = 5;
+  const fallback = list[fallbackIndex] ?? list[0]!;
+  if (typeof window === "undefined" || list.length === 0) {
+    return { from: fallback, to: fallback, firstVisit: true };
+  }
+
+  const last = readLastTaglineIndex();
+  const firstVisit = last < 0 || !list[last];
+  const choices = list.map((_, i) => i).filter((i) => i !== last);
+  const pool = choices.length > 0 ? choices : list.map((_, i) => i);
+  const index = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+  writeLastTaglineIndex(index);
+
+  const to = list[index]!;
+  const from = firstVisit ? to : list[last]!;
+  return { from, to, firstVisit };
 }
 
 export const contact = {
