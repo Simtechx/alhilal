@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { isFriday, lectureFileUrl, nextJamaat, nextFriday, prayersFor } from "./masjid-data";
+import { isFriday, lectureFileUrl, nextJamaat, nextFriday } from "./masjid-data";
+import { prayersFor } from "./resolve-timetable";
 
 const p = [
   { name: "Fajr", jamaat: "04:30" }, { name: "Zuhr", jamaat: "12:45" },

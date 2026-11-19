@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { CalendarPlus, Lock, LogOut, Save, Trash2 } from "lucide-react";
 import { BoardAdminLogin } from "@/components/board-admin-login";
 import { revokeAccess, useAccessUnlocked } from "@/lib/board-access";
+import { ensureDbnTimes } from "@/lib/dbn-times";
 import {
   FIXED_ZUHR,
   FRIDAY_ESHA_EXTRA_MIN,
@@ -26,7 +27,7 @@ import {
   type JamaatOverrides,
   type ScheduledChange,
 } from "@/lib/jamaat-overrides";
-import { resolveTimetable } from "@/lib/masjid-data";
+import { resolveTimetable } from "@/lib/resolve-timetable";
 
 const inputClass =
   "w-full rounded-xl border border-border bg-background px-3 py-2.5 font-serif text-xl text-primary outline-none focus:border-champagne";
@@ -52,7 +53,21 @@ function BoardAdminPanel() {
   const [draftChange, setDraftChange] = useState(() => draftFromStore(loadBoardTimesStore()));
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [dbnTick, setDbnTick] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+    void ensureDbnTimes()
+      .then(() => {
+        if (!cancelled) setDbnTick((n) => n + 1);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  void dbnTick;
   const live = effectiveOverrides(store);
   const resolved = resolveTimetable(new Date(), live);
   const previewNotices = scheduleNotices(store);

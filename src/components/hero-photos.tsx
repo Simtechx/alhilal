@@ -21,6 +21,7 @@ export function HeroPhotos() {
   const [index, setIndex] = useState(0);
   const [incoming, setIncoming] = useState<number | null>(null);
   const [fadeOn, setFadeOn] = useState(false);
+  const [firstReady, setFirstReady] = useState(false);
   const firstHold = useRef(true);
 
   useEffect(() => {
@@ -30,6 +31,18 @@ export function HeroPhotos() {
     });
     return () => cancelAnimationFrame(id);
   }, [incoming]);
+
+  useEffect(() => {
+    const first = heroSlides[0];
+    if (!first) return;
+    const img = new Image();
+    img.src = first.src;
+    if (img.complete) {
+      setFirstReady(true);
+      return;
+    }
+    img.onload = () => setFirstReady(true);
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion() || heroSlides.length < 2) return;
@@ -72,6 +85,8 @@ export function HeroPhotos() {
         if (!slide) return null;
         const isBase = slideIndex === index;
         const visible = isBase ? !fadeOn : fadeOn;
+        const first = slideIndex === 0 && index === 0 && incoming === null;
+        const show = visible && (!first || firstReady);
         return (
           <img
             key={slide.src}
@@ -81,8 +96,11 @@ export function HeroPhotos() {
             fetchPriority={slideIndex === 0 && index === 0 ? "high" : "low"}
             loading={slideIndex === 0 && index === 0 ? "eager" : "lazy"}
             decoding="async"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${slide.position} ${visible ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
-            style={{ transitionDuration: incoming === null ? "0ms" : `${FADE_MS}ms` }}
+            onLoad={() => {
+              if (slideIndex === 0) setFirstReady(true);
+            }}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${slide.position} ${show ? "z-[1] opacity-100" : "z-0 opacity-0"}`}
+            style={{ transitionDuration: first || incoming === null ? (first ? "280ms" : "0ms") : `${FADE_MS}ms` }}
           />
         );
       })}

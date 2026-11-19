@@ -52,7 +52,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] md:pb-0">
-      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-background/95 supports-[backdrop-filter]:bg-background/90 supports-[backdrop-filter]:backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-5 md:px-8">
           <div className="flex min-h-16 items-center justify-between gap-3 py-3">
             <Wordmark />

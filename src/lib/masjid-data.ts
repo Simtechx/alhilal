@@ -1,9 +1,6 @@
 // Single source of truth for masjid content. Replace values only with data approved by the masjid.
-// Daily solar / Maghrib-Iftar times come from src/data/dbn_times.json (Durban perpetual table).
+// Live DBN solar / Maghrib resolution lives in resolve-timetable.ts (board/salaah only).
 // Only Fajr, Asr and Esha Jamaat are editable (via /board-admin). Zuhr stays 12:30 year-round.
-
-import { dbnDateKey, getDbnDay, padHm, subtractMinutes } from "@/lib/dbn-times";
-import { FIXED_ZUHR, defaultJamaatOverrides, type JamaatOverrides } from "@/lib/jamaat-overrides";
 
 /* 1. Locale */
 export const TZ = "Africa/Johannesburg";
@@ -11,6 +8,15 @@ export const TZ = "Africa/Johannesburg";
 /* 2. Types */
 export type Prayer = { name: string; azaan?: string; jamaat: string };
 export type SecondaryTime = { label: string; time: string };
+
+/** HH:MM → minutes from midnight (Durban clock strings). */
+export function timeToMin(t: string) {
+  const [h = 0, m = 0] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** Zuhr is fixed year-round — not editable in board-admin. */
+export const FIXED_ZUHR = { name: "Zuhr" as const, azaan: "12:15", jamaat: "12:30" };
 
 /* 3. Salaah timetable (defaults — live board prefers resolveTimetable) */
 export const timetable = {
@@ -40,80 +46,14 @@ export const timetable = {
   ],
 };
 
-/** Build today's board timetable: DBN solar + Maghrib, fixed Zuhr, editable Fajr/Asr/Esha. */
-export function resolveTimetable(date = new Date(), overrides: JamaatOverrides = defaultJamaatOverrides()) {
-  const day = getDbnDay(date);
-  const maghrib = day ? padHm(day["Magh rib"]) : (timetable.prayers.find((p) => p.name === "Maghrib")?.jamaat ?? "18:33");
-  const secondary: SecondaryTime[] = day
-    ? [
-        { label: "Sehri ends", time: padHm(day["Suhoor Ends"]) },
-        { label: "Sunrise", time: padHm(day["Sunrise Starts"]) },
-        { label: "Ishraaq", time: padHm(day.Ishraaq) },
-        { label: "Zawaal", time: padHm(day["Zawaal Starts"]) },
-        { label: "Sunset", time: subtractMinutes(maghrib, 3) },
-      ]
-    : timetable.secondary;
-
-  const prayers: Prayer[] = [
-    { name: "Fajr", azaan: overrides.fajr.azaan, jamaat: overrides.fajr.jamaat },
-    { name: "Zuhr", azaan: FIXED_ZUHR.azaan, jamaat: FIXED_ZUHR.jamaat },
-    { name: "Asr", azaan: overrides.asr.azaan, jamaat: overrides.asr.jamaat },
-    { name: "Maghrib", jamaat: maghrib },
-    { name: "Esha", azaan: overrides.esha.azaan, jamaat: overrides.esha.jamaat },
-  ];
-
-  return {
-    verified: true,
-    effectiveDate: day ? `${day.Date} · Durban table` : timetable.effectiveDate,
-    dayKey: dbnDateKey(date),
-    maghribLinked: Boolean(day),
-    prayers,
-    secondary,
-    notes: timetable.notes,
-    frozen: day
-      ? [
-          { label: "Subha Sadiq (Fajr start)", time: padHm(day.Fajr) },
-          { label: "Sehri ends", time: padHm(day["Suhoor Ends"]) },
-          { label: "Sunrise", time: padHm(day["Sunrise Starts"]) },
-          { label: "Ishraaq", time: padHm(day.Ishraaq) },
-          { label: "Zawaal", time: padHm(day["Zawaal Starts"]) },
-          { label: "Zuhr Jamaat (fixed)", time: FIXED_ZUHR.jamaat },
-          { label: "Maghrib / Iftar", time: maghrib },
-          { label: "Sunset (est.)", time: subtractMinutes(maghrib, 3) },
-        ]
-      : secondary.map((item) => ({ label: item.label, time: item.time })),
-  };
-}
-
 /* 4. Friday / Jumuah */
 /** Fixed until Jumuah times come from a live update. Applies in Durban local time. */
 export const fridayKhutbah = { replaces: "Zuhr", name: "Khutbah", azaan: "12:10", jamaat: "12:45" };
 /** After this Durban clock time on Friday, the Khutbah tile returns to Zuhr (Asr Jamaat is too late). */
 export const FRIDAY_KHUTBAH_UNTIL = "15:00";
 
-const timeToMin = (t: string) => {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  return h * 60 + m;
-};
-
 export function isFriday(date = new Date()) {
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "short" }).format(date) === "Fri";
-}
-
-/** Salaah list for a Durban day. Friday shows Khutbah in place of Zuhr until ~3pm, then Zuhr again. */
-export function prayersFor(date = new Date(), overrides: JamaatOverrides = defaultJamaatOverrides()): Prayer[] {
-  const base = resolveTimetable(date, overrides).prayers;
-  if (!isFriday(date)) return base;
-  if (durbanNow(date) >= timeToMin(FRIDAY_KHUTBAH_UNTIL)) return base;
-  return base.map((prayer) =>
-    prayer.name === fridayKhutbah.replaces ? { name: fridayKhutbah.name, azaan: fridayKhutbah.azaan, jamaat: fridayKhutbah.jamaat } : prayer,
-  );
-}
-
-/** Board / timetable label when Friday Esha +30 is in effect. */
-export function withFridayEshaLabel(prayers: Prayer[], fridayEshaActive: boolean): Prayer[] {
-  if (!fridayEshaActive) return prayers;
-  return prayers.map((prayer) => (prayer.name === "Esha" ? { ...prayer, name: "Esha Friday" } : prayer));
 }
 
 export const jumuah = {
@@ -172,6 +112,46 @@ export const story = {
     "What started out as a hotel and liquor store is now known as Masjid Al Hilal, helping Muslims fulfil their Islamic obligations and spiritual needs. The centre hosts many local, national and international Dawah groups on an ongoing basis.",
   ],
 };
+
+/** Hero lines — second line renders in the accent italic. Picked fresh on each full load. */
+export type HeroTagline = { lead: string; accent: string };
+
+export const heroTaglines: HeroTagline[] = [
+  { lead: "A Place of Ilm.", accent: "A Centre of Guidance." },
+  { lead: "Where Knowledge Inspires.", accent: "Where Guidance Leads." },
+  { lead: "Where Hearts Learn.", accent: "Where Souls Grow." },
+  { lead: "Knowledge for the Mind.", accent: "Guidance for the Soul." },
+  { lead: "Inspiration for the Heart.", accent: "Guidance for the Journey." },
+  { lead: "A Place of Inspiration.", accent: "A Centre of Guidance." },
+  { lead: "Inspired to Learn.", accent: "Guided to Grow." },
+];
+
+const HERO_TAGLINE_KEY = "alhilal-hero-tagline";
+
+/** Random tagline for this page load; skips the last one used when possible. */
+export function pickHeroTagline(): HeroTagline {
+  const list = heroTaglines;
+  const fallback = list[5] ?? list[0]!;
+  if (typeof window === "undefined" || list.length === 0) return fallback;
+
+  let last = -1;
+  try {
+    last = Number(window.sessionStorage.getItem(HERO_TAGLINE_KEY));
+  } catch {
+    /* private mode */
+  }
+  if (!Number.isFinite(last)) last = -1;
+
+  const choices = list.map((_, i) => i).filter((i) => i !== last);
+  const pool = choices.length > 0 ? choices : list.map((_, i) => i);
+  const index = pool[Math.floor(Math.random() * pool.length)] ?? 0;
+  try {
+    window.sessionStorage.setItem(HERO_TAGLINE_KEY, String(index));
+  } catch {
+    /* private mode */
+  }
+  return list[index]!;
+}
 
 export const contact = {
   address: "139 Crescent Street, Overport, Durban",

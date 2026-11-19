@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
-import { dbnDateKey, dbnDayCount, getDbnDay, padHm, subtractMinutes } from "./dbn-times";
+import { beforeAll, describe, expect, it } from "vitest";
+import { dbnDateKey, dbnDayCount, ensureDbnTimes, getDbnDay, padHm, subtractMinutes } from "./dbn-times";
 import { defaultJamaatOverrides } from "./jamaat-overrides";
-import { resolveTimetable } from "./masjid-data";
+import { resolveTimetable } from "./resolve-timetable";
 
 describe("Durban times table", () => {
+  beforeAll(async () => {
+    await ensureDbnTimes();
+  });
+
   it("loads a full year of days", () => {
     expect(dbnDayCount()).toBeGreaterThanOrEqual(365);
   });

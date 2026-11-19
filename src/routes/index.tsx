@@ -1,13 +1,15 @@
 import { pageSEO, masjidSchema } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Radio } from "lucide-react";
+import { useState } from "react";
 import { HeroPhotos } from "@/components/hero-photos";
 import { LiveMasjidPlayer } from "@/components/live-masjid-player";
 import { MixlrEmbed } from "@/components/mixlr-player";
 import { NextJamaatPill, SalaahGrid } from "@/components/salaah";
 import { JumuahCard, RecordingList, NoticeList, QuickAccess } from "@/components/sections";
 import { LivePlayerShell, WhenNear } from "@/components/when-near";
-import { heroSlides, links, story } from "@/lib/masjid-data";
+import { usePrefetchRecordings } from "@/hooks/use-prefetch-recordings";
+import { heroSlides, links, pickHeroTagline, story } from "@/lib/masjid-data";
 
 /* 1. Route */
 export const Route = createFileRoute("/")({
@@ -41,14 +43,17 @@ function Section({ eyebrow, title, accent, children, action }: { eyebrow: string
 
 /* 3. Home composition */
 function Index() {
+  usePrefetchRecordings();
+  const [tagline] = useState(pickHeroTagline);
+
   return (
     <>
       {/* 3a. Hero */}
       <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pt-10 md:px-8 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:pt-16">
         <div>
           <p className="eyebrow">Overport · Durban</p>
-          <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl">
-            A Place of Inspiration.<br /><span className="accent-italic">A Centre of Guidance.</span>
+          <h1 className="mt-5 text-4xl leading-[1.04] sm:text-5xl lg:text-6xl xl:text-7xl" suppressHydrationWarning>
+            {tagline.lead}<br /><span className="accent-italic">{tagline.accent}</span>
           </h1>
           <p className="mt-6 text-lg text-muted-foreground">Serving the community since 2004.</p>
           <div className="mt-9 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
@@ -78,11 +83,11 @@ function Index() {
       </section>
 
       <Section eyebrow="Community" title="Notices &" accent="Programmes">
-        <NoticeList />
+        <div className="later"><NoticeList /></div>
       </Section>
 
       {/* Live */}
-      <section className="mx-3 overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-primary text-primary-foreground sm:rounded-[2.5rem] md:mx-8">
+      <section className="later mx-3 overflow-hidden rounded-[2rem] border-[0.5mm] border-champagne bg-primary text-primary-foreground sm:rounded-[2.5rem] md:mx-8">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16 md:px-10 md:py-24">
           <div>
             <p className="eyebrow !text-champagne">Live Audio</p>
@@ -109,7 +114,7 @@ function Index() {
       </section>
 
       {/* Story */}
-      <section className="mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-2 lg:py-28">
+      <section className="later mx-auto grid max-w-7xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-2 lg:py-28">
         <div>
           <p className="eyebrow">Our Story</p>
           <h2 className="mt-4 text-3xl sm:text-4xl lg:text-6xl">Two decades of service to <span className="accent-italic">Overport.</span></h2>
@@ -125,7 +130,7 @@ function Index() {
       </section>
 
       <Section eyebrow="Quick Access" title="How can we" accent="help?">
-        <QuickAccess />
+        <div className="later"><QuickAccess /></div>
       </Section>
     </>
   );

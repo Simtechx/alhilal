@@ -1,8 +1,7 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
-  createRootRouteWithContext,
+  createRootRoute,
   useRouter,
   HeadContent,
   Scripts,
@@ -16,7 +15,6 @@ import { AudioProvider } from "../components/audio-player";
 import { PwaInstall } from "../components/PwaInstall";
 import { PwaUpdate } from "../components/PwaUpdate";
 import { SiteShell } from "../components/site-shell";
-import { prefetchRecordings } from "../components/sections";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 /* 1. Error surfaces */
@@ -90,7 +88,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 /* 2. Root route + document head */
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRoute({
   staticData: { sitemap: false },
   head: () => ({
     // Each content route, / included, must still set its own head(). The Hilal icon used in
@@ -121,12 +119,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico?v=6", sizes: "any" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=6", sizes: "180x180" },
       { rel: "manifest", href: "/manifest.webmanifest" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -152,14 +144,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 /* 4. App providers (watermark + PWA after first paint) */
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isBoard = pathname === "/board" || pathname === "/boardhub";
-
-  useEffect(() => {
-    if (isBoard) return;
-    prefetchRecordings();
-  }, [isBoard]);
 
   useEffect(() => {
     const show = () => document.body.classList.add("watermark");
@@ -178,18 +164,16 @@ function RootComponent() {
   }, [pathname]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <AudioProvider>
-        {/* Keep shell mounted for normal pages; only the board is fullscreen chrome-free. */}
-        {isBoard ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
-        {!isBoard && (
-          <>
-            <PwaInstall />
-            <PwaUpdate />
-          </>
-        )}
-      </AudioProvider>
-    </QueryClientProvider>
+    /* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */
+    <AudioProvider>
+      {/* Keep shell mounted for normal pages; only the board is fullscreen chrome-free. */}
+      {isBoard ? <Outlet /> : <SiteShell><Outlet /></SiteShell>}
+      {!isBoard && (
+        <>
+          <PwaInstall />
+          <PwaUpdate />
+        </>
+      )}
+    </AudioProvider>
   );
 }

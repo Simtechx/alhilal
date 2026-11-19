@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 /** Design canvas for TV boards — everything inside scales as one unit. */
 export const BOARD_STAGE_W = 1920;
@@ -10,9 +10,9 @@ export const BOARD_STAGE_H = 1080;
  */
 export function BoardScaleStage({ children, className = "" }: { children: ReactNode; className?: string }) {
   const shellRef = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(1);
+  const [scale, setScale] = useState<number | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const shell = shellRef.current;
     if (!shell) return;
 
@@ -26,21 +26,20 @@ export function BoardScaleStage({ children, className = "" }: { children: ReactN
     update();
     const observer = new ResizeObserver(update);
     observer.observe(shell);
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", update);
-    };
+    return () => observer.disconnect();
   }, []);
+
+  const ready = scale !== null;
 
   return (
     <div ref={shellRef} className={`relative h-full w-full overflow-hidden ${className}`}>
       <div
-        className="absolute left-1/2 top-1/2 will-change-transform"
+        className="absolute left-1/2 top-1/2"
         style={{
           width: BOARD_STAGE_W,
           height: BOARD_STAGE_H,
-          transform: `translate(-50%, -50%) scale(${scale})`,
+          opacity: ready ? 1 : 0,
+          transform: `translate(-50%, -50%) scale(${scale ?? 1})`,
           transformOrigin: "center center",
         }}
       >

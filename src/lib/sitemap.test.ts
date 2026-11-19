@@ -1,4 +1,3 @@
-import { QueryClient } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 import { routeTree } from "@/routeTree.gen";
@@ -6,7 +5,7 @@ import { sitemapStaticPaths, sitemapXML } from "./sitemap";
 
 describe("Public sitemap", () => {
   it("includes every public content page and excludes the sitemap endpoint", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const router = createRouter({ routeTree, context: {} });
     expect(sitemapStaticPaths(router)).toEqual([
       "/", "/about", "/audio", "/board", "/community", "/contact", "/live", "/salaah",
     ]);

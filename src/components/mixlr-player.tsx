@@ -121,15 +121,25 @@ export function MixlrPlayer() {
   );
 }
 
-/* 3. Responsive embed wrapper */
+/* 3. Responsive embed wrapper — mount only one player (no hidden polling). */
 /** Official Mixlr embed from sm up; compact live player on very small phones. */
 export function MixlrEmbed({ lazy = false }: { lazy?: boolean }) {
-  return (
-    <>
-      <div className="sm:hidden">
-        <MixlrPlayer />
-      </div>
-      <div className="hidden min-w-0 overflow-hidden rounded-2xl bg-white sm:block">
+  // Sync on first client paint — avoids empty shell → player bump.
+  const [wide, setWide] = useState(() =>
+    typeof window === "undefined" ? true : window.matchMedia("(min-width: 640px)").matches,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 640px)");
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  if (wide) {
+    return (
+      <div className="min-w-0 overflow-hidden rounded-2xl bg-white">
         <iframe
           src={links.liveEmbed}
           title="Masjid Al Hilal on Mixlr"
@@ -138,6 +148,8 @@ export function MixlrEmbed({ lazy = false }: { lazy?: boolean }) {
           allow="autoplay"
         />
       </div>
-    </>
-  );
+    );
+  }
+
+  return <MixlrPlayer />;
 }

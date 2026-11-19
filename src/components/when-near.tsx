@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function WhenNear({
   children,
   fallback,
-  rootMargin = "640px 0px",
+  rootMargin = "800px 0px",
 }: {
   children: ReactNode;
   fallback: ReactNode;

@@ -1,4 +1,4 @@
-import dbnTimes from "@/data/dbn_times.json";
+/** Durban perpetual solar / Maghrib table — loaded on demand so the home chunk stays light. */
 
 const TZ = "Africa/Johannesburg";
 
@@ -22,9 +22,32 @@ export type DbnDay = {
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
 
-const byDate = new Map<string, DbnDay>();
-for (const row of dbnTimes as DbnDay[]) {
-  byDate.set(row.Date.trim(), row);
+let byDate: Map<string, DbnDay> | null = null;
+let loadPromise: Promise<void> | null = null;
+
+function indexRows(rows: DbnDay[]) {
+  const map = new Map<string, DbnDay>();
+  for (const row of rows) map.set(row.Date.trim(), row);
+  byDate = map;
+}
+
+/** Fetch + index the perpetual table once (safe to call from many places). */
+export function ensureDbnTimes(): Promise<void> {
+  if (byDate) return Promise.resolve();
+  loadPromise ??= import("@/data/dbn_times.json")
+    .then((mod) => {
+      indexRows(mod.default as DbnDay[]);
+    })
+    .catch((error: unknown) => {
+      loadPromise = null;
+      throw error;
+    });
+  return loadPromise;
+}
+
+/** True once the JSON chunk has been indexed. */
+export function dbnTimesReady() {
+  return byDate !== null;
 }
 
 /** Pad "3:21" → "03:21". */
@@ -47,6 +70,7 @@ export function dbnDateKey(date = new Date()): string {
 }
 
 export function getDbnDay(date = new Date()): DbnDay | null {
+  if (!byDate) return null;
   return byDate.get(dbnDateKey(date)) ?? null;
 }
 
@@ -58,5 +82,5 @@ export function subtractMinutes(hm: string, minutes: number): string {
 }
 
 export function dbnDayCount() {
-  return byDate.size;
+  return byDate?.size ?? 0;
 }

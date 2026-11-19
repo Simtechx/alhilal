@@ -1,10 +1,18 @@
-/* 1. Tailwind sources (app code only — no unused UI kit scan) */
+/* 1. Self-hosted fonts (subset weights used on the site) */
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/fraunces/400.css";
+@import "@fontsource/fraunces/400-italic.css";
+
+/* 2. Tailwind sources (app code only — no unused UI kit scan) */
 @import "tailwindcss" source(none);
 @source "../src/components";
 @source "../src/routes";
 @source "../src/lib";
 
-/* 2. Theme tokens */
+/* 3. Theme tokens */
 @theme inline {
   --font-serif: "Fraunces", Georgia, serif;
   --font-sans: "Manrope", system-ui, sans-serif;
@@ -45,7 +53,7 @@
   --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 6%, transparent), 0 16px 36px -24px color-mix(in oklab, var(--foreground) 32%, transparent);
 }
 
-/* 3. Palette */
+/* 4. Palette */
 :root {
   --radius: 1rem;
   --background: oklch(0.97 0.007 85);      /* warm ivory #F7F5F0 */
@@ -80,7 +88,7 @@
   --ink-foreground: oklch(0.95 0.008 85);
 }
 
-/* 4. Base + watermark */
+/* 5. Base + watermark */
 @layer base {
   * { border-color: var(--color-border); }
   html {
@@ -109,6 +117,11 @@
   }
   body.watermark::before {
     background: url("/nu/06_nuHilal.webp") 68% 30% / cover no-repeat;
+    /* Soft fade-in so the watermark never “pops” after first paint. */
+    animation: watermark-in 0.7s ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.watermark::before { animation: none; }
   }
   /* Stronger mark on the private admin screens only. */
   body.watermark-strong::before {
@@ -117,7 +130,7 @@
   h1, h2, h3 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.02em; }
 }
 
-/* 5. Utilities + motion */
+/* 6. Utilities + motion */
 @utility eyebrow {
   font-family: var(--font-sans);
   font-size: 0.72rem;
@@ -151,7 +164,10 @@
 }
 @utility later {
   content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
+  contain-intrinsic-size: auto 640px;
+}
+@keyframes watermark-in {
+  from { opacity: 0; }
 }
 @keyframes equalize {
   0%, 100% { transform: scaleY(0.35); }

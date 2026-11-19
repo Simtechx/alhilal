@@ -1,5 +1,7 @@
 /** Editable Jamaat times only — Fajr, Asr, Esha. Zuhr and Maghrib are fixed / DBN-linked. */
 
+import { timetable } from "@/lib/masjid-data";
+
 const TZ = "Africa/Johannesburg";
 
 export type EditableSalaah = "fajr" | "asr" | "esha";
@@ -33,7 +35,7 @@ export const JAMAAT_OVERRIDE_KEY = "alhilal-jamaat-overrides-v2";
 export const JAMAAT_OVERRIDE_KEY_LEGACY = "alhilal-jamaat-overrides-v1";
 export const JAMAAT_OVERRIDE_EVENT = "alhilal-jamaat-overrides";
 
-export const FIXED_ZUHR = { name: "Zuhr" as const, azaan: "12:15", jamaat: "12:30" };
+export { FIXED_ZUHR } from "@/lib/masjid-data";
 
 export const SALAAH_LABEL: Record<EditableSalaah, string> = {
   fajr: "Fajr",
@@ -41,10 +43,19 @@ export const SALAAH_LABEL: Record<EditableSalaah, string> = {
   esha: "Esha",
 };
 
+function slotFromTimetable(name: "Fajr" | "Asr" | "Esha"): JamaatSlot {
+  const prayer = timetable.prayers.find((item) => item.name === name);
+  return {
+    jamaat: prayer?.jamaat ?? "00:00",
+    ...(prayer?.azaan ? { azaan: prayer.azaan } : {}),
+  };
+}
+
+/** Defaults match published timetable in masjid-data (one content source). */
 export const defaultJamaatOverrides = (): JamaatOverrides => ({
-  fajr: { jamaat: "04:25", azaan: "04:00" },
-  asr: { jamaat: "17:45", azaan: "17:30" },
-  esha: { jamaat: "20:10", azaan: "20:00" },
+  fajr: slotFromTimetable("Fajr"),
+  asr: slotFromTimetable("Asr"),
+  esha: slotFromTimetable("Esha"),
 });
 
 export const emptyBoardTimesStore = (): BoardTimesStore => ({

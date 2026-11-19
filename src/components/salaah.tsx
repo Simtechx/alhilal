@@ -1,30 +1,26 @@
-import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { useDurbanNow } from "@/hooks/use-durban-now";
 import { useResolvedTimetable } from "@/hooks/use-resolved-timetable";
-import { durbanNow, formatCountdown, nextJamaat } from "@/lib/masjid-data";
+import { formatCountdown, nextJamaat } from "@/lib/masjid-data";
 
-/* 1. Live clock (Durban minutes) */
+/** Shared Durban clock — one interval for every consumer on the page. */
 export function useNow() {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(durbanNow());
-    const t = setInterval(() => setNow(durbanNow()), 1000);
-    return () => clearInterval(t);
-  }, []);
-  return now;
+  return useDurbanNow();
 }
 
 /* 2. Next Jamaat pill (hero) */
 export function NextJamaatPill() {
   const now = useNow();
   const { prayers, resolved } = useResolvedTimetable();
-  const n = now === null ? null : nextJamaat(prayers, now);
+  const n = nextJamaat(prayers, now);
   return (
-    <div className="rounded-2xl border-[0.5mm] border-champagne bg-background/90 px-5 py-4 shadow-soft backdrop-blur-md">
+    <div className="rounded-2xl border-[0.5mm] border-champagne bg-background/95 px-5 py-4 shadow-soft supports-[backdrop-filter]:bg-background/90 supports-[backdrop-filter]:backdrop-blur-md">
       <p className="eyebrow !text-[0.62rem]">Next Jamaat</p>
-      <p className="mt-1 min-h-[2rem] font-serif text-2xl text-primary">{n ? <>{n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span></> : "\u00a0"}</p>
+      <p className="mt-1 min-h-[2rem] font-serif text-2xl text-primary">
+        {n.prayer.name} <span className="tnum">· {n.prayer.jamaat}</span>
+      </p>
       {resolved.verified ? (
-        <p className="tnum mt-1 min-h-5 text-sm text-muted-foreground">{n ? `in ${formatCountdown(n.minutesLeft)}` : "\u00a0"}</p>
+        <p className="tnum mt-1 min-h-5 text-sm text-muted-foreground">in {formatCountdown(n.minutesLeft)}</p>
       ) : (
         <Link to="/salaah" className="mt-1 block min-h-5 text-xs text-muted-foreground underline-offset-4 hover:underline">View timetable →</Link>
       )}
@@ -36,7 +32,7 @@ export function NextJamaatPill() {
 export function SalaahGrid() {
   const now = useNow();
   const { prayers, resolved, fridayEshaActive } = useResolvedTimetable();
-  const next = now === null ? -1 : nextJamaat(prayers, now).index;
+  const next = nextJamaat(prayers, now).index;
   const sehri = resolved.secondary.find((item) => item.label === "Sehri ends");
   return (
     <div>

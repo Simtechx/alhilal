@@ -171,22 +171,20 @@ export function MasjidBoard() {
   const clock = useClock();
   const { english, islamic } = useBoardDates();
   const now = useNow();
-  const { resolved, prayers, notices: scheduleMsgs, fridayEshaActive } = useResolvedTimetable();
+  const { resolved, prayers, notices: scheduleMsgs, fridayEshaActive } = useResolvedTimetable(new Date(), { eagerDbn: true });
   const fridayEshaNotice = fridayEshaActive
     ? [{ id: "friday-esha", type: "Friday Esha", description: "Friday Esha only: 30 Mins after normal Esha time", published: "Friday" }]
     : [];
   const boardNotices = [...fridayEshaNotice, ...scheduleMsgs, ...(scheduleMsgs.length || fridayEshaActive ? [] : notices)];
   const notice = useRotatingNotice(boardNotices);
-  const next = now === null ? -1 : nextJamaat(prayers, now).index;
+  const next = nextJamaat(prayers, now).index;
 
   const marks = dayMarks.flatMap((label) => {
     const row = resolved.secondary.find((item) => item.label === label);
     return row ? [row] : [];
   });
   const nextMark =
-    now === null
-      ? ""
-      : (marks.find((item) => toMin(item.time) > now) ?? marks.find((item) => item.label === "Sehri ends"))?.label ?? "";
+    (marks.find((item) => toMin(item.time) > now) ?? marks.find((item) => item.label === "Sehri ends"))?.label ?? "";
 
   const sunset = resolved.secondary.find((item) => item.label === "Sunset");
   const tickerText = [
